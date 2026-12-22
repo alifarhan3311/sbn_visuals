@@ -62,8 +62,8 @@ export function ResourcePage({ resource: r }: { resource: Resource }) {
   return (
     <>
       <PageHead title={r.title}>
-        <input type="search" data-search aria-label={`Search ${r.title.toLowerCase()}`} placeholder="Search  /" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} className={`${inputClass} w-48`} />
-        {r.filters?.map((f) => <select key={f.key} aria-label={f.label} value={filters[f.key] ?? ''} onChange={(e) => { setFilters({ ...filters, [f.key]: e.target.value }); setPage(1) }} className={`${inputClass} w-auto`}><option value="">{f.label}: all</option>{f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>)}
+        <input type="search" data-search aria-label={`Search ${r.title.toLowerCase()}`} placeholder="Search  /" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} className={`${inputClass} w-48!`} />
+        {r.filters?.map((f) => <select key={f.key} aria-label={f.label} value={filters[f.key] ?? ''} onChange={(e) => { setFilters({ ...filters, [f.key]: e.target.value }); setPage(1) }} className={`${inputClass} w-auto!`}><option value="">{f.label}: all</option>{f.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>)}
         <Button aria-pressed={deleted} variant={deleted ? 'solid' : 'ghost'} onClick={() => { setDeleted(!deleted); setPage(1) }}>Deleted</Button>
         <Button variant="primary" onClick={() => setEditing('new')}>New {r.singular}</Button>
       </PageHead>

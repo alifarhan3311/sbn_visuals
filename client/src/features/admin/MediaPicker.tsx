@@ -58,7 +58,7 @@ export function MediaLibrary({ type, onPick }: { type?: 'image' | 'video'; onPic
     <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void upload(e.dataTransfer.files) }}>
       <div className="mb-4 flex flex-wrap gap-2">
         <input type="search" data-search aria-label="Search media" placeholder="Search media" value={q} onChange={(e) => { setQ(e.target.value); setPage(1) }} className={`${inputClass} max-w-xs`} />
-        {!type && <select aria-label="File type" value={kind} onChange={(e) => { setKind(e.target.value); setPage(1) }} className={`${inputClass} w-auto`}><option value="">All files</option><option value="image">Images</option><option value="video">Videos</option><option value="raw">Documents</option></select>}
+        {!type && <select aria-label="File type" value={kind} onChange={(e) => { setKind(e.target.value); setPage(1) }} className={`${inputClass} w-auto!`}><option value="">All files</option><option value="image">Images</option><option value="video">Videos</option><option value="raw">Documents</option></select>}
         <input ref={input} type="file" multiple hidden onChange={(e) => { if (e.target.files) void upload([...e.target.files]); e.target.value = '' }} />
         <Button variant="solid" onClick={() => input.current?.click()}>Upload</Button>
         <p className="self-center text-sm text-muted">or drop files here</p>

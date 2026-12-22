@@ -35,6 +35,8 @@ export function ReviewPlayer({ media, title, comments, activeId, onPick, onTime,
   const drawing = useRef(false)
   const [state, setState] = useState({ time: 0, duration: media?.duration ?? 0, paused: true, muted: false, failed: false })
   const [size, setSize] = useState({ w: media?.width || 16, h: media?.height || 9 })
+  // Signed links change on every fetch. Holding on to the first one keeps the video from restarting after a comment.
+  const [src] = useState(media?.url)
   const ratio = size.w / size.h
 
   const sync = useCallback(() => {
@@ -72,14 +74,14 @@ export function ReviewPlayer({ media, title, comments, activeId, onPick, onTime,
   const shown = draft ?? (state.paused && active?.annotation && Math.abs(active.timecodeSeconds - state.time) < 0.3 ? active.annotation : null)
   const control = 'meta h-11 shrink-0 px-3 whitespace-nowrap hover:bg-line'
 
-  if (!media?.url) return <div className="hatch meta grid aspect-video place-items-center border border-line text-muted">This video is not available</div>
+  if (!media || !src) return <div className="hatch meta grid aspect-video place-items-center border border-line text-muted">This video is not available</div>
   return (
     <div ref={box} className="flex flex-col border border-line bg-ink">
       <div className="grid flex-1 place-items-center">
         <div className="relative w-full" style={{ aspectRatio: ratio, maxWidth: `calc(66dvh * ${ratio})` }}>
-          <video ref={video} src={media.url} poster={media.posterUrl} playsInline preload="metadata" aria-label={title} onClick={toggle} className="absolute inset-0 size-full"
+          <video ref={video} src={src} poster={media.posterUrl} playsInline preload="metadata" aria-label={title} onClick={toggle} className="absolute inset-0 size-full"
             onTimeUpdate={sync} onSeeked={sync} onPlay={sync} onPause={sync} onVolumeChange={sync} onError={() => setState((s) => ({ ...s, failed: true }))}
-            onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoWidth) setSize({ w: v.videoWidth, h: v.videoHeight }); sync() }} />
+            onLoadedMetadata={(e) => { const v = e.currentTarget; if (v.videoWidth) setSize({ w: v.videoWidth, h: v.videoHeight }); if (active) seek(active.timecodeSeconds); sync() }} />
           {(shown || tool) && (
             <svg
               viewBox={`0 0 ${ratio * 100} 100`} preserveAspectRatio="none" role="img" aria-label={tool ? 'Draw on the frame' : 'Marked area'}
@@ -102,10 +104,10 @@ export function ReviewPlayer({ media, title, comments, activeId, onPick, onTime,
         </div>
       </div>
       <div className="flex items-center border-t border-line bg-panel">
-        <button type="button" onClick={toggle} className={`${control} w-20`}>{state.paused ? 'Play' : 'Pause'}</button>
+        <button type="button" onClick={toggle} className={`${control} w-16`}>{state.paused ? 'Play' : 'Pause'}</button>
         <button type="button" aria-label="Back one frame" onClick={() => seek(state.time - FRAME)} className={control}>◄</button>
         <button type="button" aria-label="Forward one frame" onClick={() => seek(state.time + FRAME)} className={control}>►</button>
-        <span className="meta flex-1 px-2 text-center">{clock(state.time)} <span className="text-muted">/ {clock(state.duration)}</span></span>
+        <span className="meta flex-1 text-center whitespace-nowrap">{clock(state.time)} <span className="text-muted">/ {clock(state.duration)}</span></span>
         <button type="button" aria-pressed={!state.muted} onClick={() => { video.current!.muted = !video.current!.muted }} className={control}>{state.muted ? 'Sound off' : 'Sound on'}</button>
         <button type="button" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : box.current?.requestFullscreen ? box.current.requestFullscreen() : (video.current as any)?.webkitEnterFullscreen?.())} className={`${control} hidden sm:block`}>Full screen</button>
       </div>

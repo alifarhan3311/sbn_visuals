@@ -33,7 +33,7 @@ export default function Leads() {
   return (
     <>
       <PageHead title="Leads">
-        <input type="search" data-search aria-label="Search leads" placeholder="Search  /" value={q} onChange={(e) => setQ(e.target.value)} className={`${inputClass} w-48`} />
+        <input type="search" data-search aria-label="Search leads" placeholder="Search  /" value={q} onChange={(e) => setQ(e.target.value)} className={`${inputClass} w-48!`} />
         <ButtonLink href={`${api.base}/admin/leads/export.csv`}>Export CSV</ButtonLink>
       </PageHead>
       {error && <Failed error={error} retry={() => void refetch()} />}

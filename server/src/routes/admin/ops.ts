@@ -81,7 +81,7 @@ const settingsSchema = z.object({
   whatsapp: text(20).regex(/^\d*$/, 'Digits only, starting with the country code, e.g. 923001234567'), email, address: text(300), mapsUrl: link,
   geo: z.object({ lat: z.number().min(-90).max(90).nullish(), lng: z.number().min(-180).max(180).nullish() }), socials: z.array(z.object({ platform: required(40, 'Platform'), url: link })).max(12),
   showreel: optionalId, showreelVertical: optionalId, portrait: optionalId, deckPdfUrl: link, sectionOrder: z.array(z.enum(SECTIONS)).refine((s) => new Set(s).size === SECTIONS.length && s.length === SECTIONS.length, 'Every section must appear once'),
-  sectionVisibility: z.partialRecord(z.enum(SECTIONS), z.boolean()), announcement: z.object({ text: text(200), isActive: z.boolean(), href: link.optional() }), seo: z.object({ title: text(120).optional(), description: text(300).optional(), ogImage: optionalId }),
+  sectionVisibility: z.partialRecord(z.enum(SECTIONS), z.boolean()), announcement: z.object({ text: text(200).optional(), isActive: z.boolean(), href: link.optional() }), seo: z.object({ title: text(120).optional(), description: text(300).optional(), ogImage: optionalId }),
   maintenanceMode: z.boolean(), paymentNote: text(1000), replySamples: z.array(text(3000)).max(8), ai: z.object({ enabled: z.boolean(), dailyTokenBudget: z.number().int().min(0).max(1e9) }),
 }).partial()
 const MEDIA_FIELDS = 'showreel showreelVertical portrait seo.ogImage'
