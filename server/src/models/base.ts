@@ -30,3 +30,7 @@ export interface Base {
   updatedAt: Date
   deletedAt: Date | null
 }
+
+/** An id in any form Mongoose accepts: string, ObjectId or a populated document. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Ref = any

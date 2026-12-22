@@ -24,6 +24,8 @@ export const User = defineModel(
     role: oneOf(['owner', 'editor'], 'editor'),
     twoFactorEnabled: { type: Boolean, default: false },
     twoFactorSecret: { type: String, select: false },
+    /** Last accepted code, so one code cannot be used twice. */
+    twoFactorStep: { type: Number, select: false },
     lastLoginAt: Date,
     sessions: { type: [sessionSchema], default: [], select: false },
     isActive: { type: Boolean, default: true },

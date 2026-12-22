@@ -1,3 +1,4 @@
+export type { Ref } from './base.js'
 export * from './people.js'
 export * from './content.js'
 export * from './sales.js'
