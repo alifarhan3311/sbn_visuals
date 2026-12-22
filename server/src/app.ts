@@ -1,3 +1,4 @@
+import compression from 'compression'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import express from 'express'
@@ -11,6 +12,7 @@ import { authRouter } from './routes/auth.js'
 import { clientRouter } from './routes/client/index.js'
 import { filesRouter } from './routes/files.js'
 import { healthRouter } from './routes/health.js'
+import { pagesRouter, siteRouter } from './routes/pages.js'
 import { publicRouter } from './routes/public/index.js'
 import { seoRouter } from './routes/seo.js'
 
@@ -21,6 +23,8 @@ export function createApp() {
   if (env.isProduction) app.set('trust proxy', 1)
   // The site may live on another subdomain; CORS decides who can read, so this header must not block it first.
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
+  // Event streams must leave word by word, and compression would hold them back.
+  app.use(compression({ filter: (req, res) => !String(res.getHeader('Content-Type')).startsWith('text/event-stream') && compression.filter(req, res) }))
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }))
   app.use(express.json({ limit: '1mb' }))
   app.use('/api/public/events', express.text({ limit: '8kb' }))
@@ -35,7 +39,13 @@ export function createApp() {
   app.use('/api/auth', authRouter)
   app.use('/api/admin', adminRouter)
   app.use('/api/client', clientRouter)
+  app.use('/api/page', pagesRouter)
   app.use('/api', seoRouter)
+  if (env.CLIENT_DIST) {
+    app.get('/sitemap.xml', (req, res, next) => { req.url = '/sitemap.xml'; seoRouter(req, res, next) })
+    const site = siteRouter(env.CLIENT_DIST)
+    app.use((req, res, next) => (/^\/api(\/|$)/.test(req.path) ? next() : site(req, res, next)))
+  }
 
   app.use(notFoundHandler)
   app.use(errorHandler)

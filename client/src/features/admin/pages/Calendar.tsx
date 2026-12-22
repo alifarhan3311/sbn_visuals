@@ -45,7 +45,7 @@ export default function Calendar() {
           const k = key(d)
           const here = data?.filter((b) => key(new Date(b.start)) <= k && key(new Date(b.end)) >= k) ?? []
           return (
-            <div key={k} className={`border-r border-b border-line p-1 ${view === 'week' ? 'min-h-[60dvh]' : 'min-h-28'} ${view === 'month' && d.getMonth() !== at.getMonth() ? 'opacity-40' : ''}`}>
+            <div key={k} className={`border-r border-b border-line p-1 ${view === 'week' ? 'min-h-[60dvh]' : 'min-h-28'} ${view === 'month' && d.getMonth() !== at.getMonth() ? 'opacity-65' : ''}`}>
               <button type="button" aria-label={`Add booking on ${k}`} onClick={() => setEditing({ start: k, end: k })} className={`meta grid size-8 place-items-center hover:bg-line ${k === today ? 'bg-paper text-ink' : ''}`}>{d.getDate()}</button>
               {here.map((b) => <button key={b._id} type="button" onClick={() => setEditing(b)} title={`${b.title} (${b.status})`} className={`mt-1 block w-full truncate border-l-2 bg-panel px-2 py-1 text-left text-sm leading-5 hover:bg-line ${TONE[b.status]}`}>{b.title}</button>)}
             </div>

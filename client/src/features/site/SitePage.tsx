@@ -74,7 +74,7 @@ export default function SitePage() {
       <Loader />
       {!onCase && (
         <Seo
-          title={settings?.seo?.title || 'SBN Visuals | Visual production agency, Karachi'} description={settings?.seo?.description} path="/" image={settings?.seo?.ogImage?.url ?? settings?.showreel?.posterUrl}
+          title={settings?.seo?.title || 'SBN Visuals | Visual production agency, Karachi'} description={settings?.seo?.description} path="/" image={settings?.seo?.ogImage?.url ?? '/og.jpg'}
           jsonLd={settings && {
             '@context': 'https://schema.org', '@type': 'LocalBusiness', name: settings.brandName, url: SITE, telephone: `+${settings.whatsapp}`, email: settings.email,
             image: absoluteUrl(settings.showreel?.posterUrl), founder: { '@type': 'Person', name: settings.ownerName }, hasMap: settings.mapsUrl,

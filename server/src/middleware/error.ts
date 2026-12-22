@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express'
 import mongoose from 'mongoose'
 import { ZodError } from 'zod'
+import { reportError } from '../config/monitoring.js'
 import { env } from '../config/env.js'
 import { AppError } from '../utils/http.js'
 
@@ -25,6 +26,7 @@ function normalize(error: unknown): AppError {
     if (typeof e.status === 'number' && e.status < 500 && e.expose) {
       return new AppError(e.status, 'BAD_REQUEST', e.message ?? 'Bad request')
     }
+    if (e.status === 404) return new AppError(404, 'NOT_FOUND', 'Not found')
     if (e.name === 'MongooseError' || e.name === 'MongoNotConnectedError' || e.name === 'MongoServerSelectionError') {
       return new AppError(503, 'DB_UNAVAILABLE', 'The database is unavailable, try again shortly')
     }
@@ -35,7 +37,10 @@ function normalize(error: unknown): AppError {
 export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   if (res.headersSent) return next(error)
   const appError = normalize(error)
-  if (appError.status >= 500) console.error(`[error] ${req.method} ${req.path}`, error)
+  if (appError.status >= 500) {
+    console.error(`[error] ${req.method} ${req.path}`, error)
+    reportError(error)
+  }
   const message = appError.code === 'INTERNAL' && !env.isProduction ? String((error as Error)?.message ?? error) : appError.message
   res.status(appError.status).json({
     ok: false,

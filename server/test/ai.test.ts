@@ -161,10 +161,10 @@ describe.skipIf(!uri)('AI endpoints against a stand-in provider', () => {
   it('keeps every comment when sorting them into tasks', async () => {
     const { commentTasks } = await import('../src/services/ai/features.js')
     const deliverableId = new mongoose.Types.ObjectId()
-    const [a, b] = await models.ReviewComment.create([{ deliverableId, timecodeSeconds: 4, body: 'Logo small' }, { deliverableId, timecodeSeconds: 2, body: 'Music loud' }] as never)
-    answers = [{ summary: 's', tasks: [{ group: 'graphics', priority: 'high', task: 'Enlarge logo', commentIds: [String((a as any)._id), 'f'.repeat(24)] }] }]
+    const [a, b] = (await models.ReviewComment.create([{ deliverableId, timecodeSeconds: 4, body: 'Logo small' }, { deliverableId, timecodeSeconds: 2, body: 'Music loud' }] as never)) as unknown as { _id: unknown }[]
+    answers = [{ summary: 's', tasks: [{ group: 'graphics', priority: 'high', task: 'Enlarge logo', commentIds: [String(a!._id), 'f'.repeat(24)] }] }]
     const out = await commentTasks(String(deliverableId))
-    expect(out.groups.flatMap((g) => g.tasks.flatMap((t) => t.commentIds)).sort()).toEqual([String((a as any)._id), String((b as any)._id)].sort())
+    expect(out.groups.flatMap((g) => g.tasks.flatMap((t) => t.commentIds)).sort()).toEqual([String(a!._id), String(b!._id)].sort())
   })
   it('drafts check-ins for quiet clients without sending any', async () => {
     const { draftOutreach } = await import('../src/services/insight/index.js')

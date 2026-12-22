@@ -16,6 +16,8 @@ import { useExport } from '../exportStore'
 import { AddOns } from '@/features/ai/AddOns'
 import { intent } from '@/lib/intent'
 
+// The site's security policy forbids generated code, so zod must not probe for it.
+z.config({ jitless: true })
 const schema = z.object({
   projectName: z.string().trim().max(160),
   name: z.string().trim().min(1, 'Tell us your name').max(120),

@@ -49,7 +49,7 @@ export function Player({ media, title, autoPlay = false, className = '' }: { med
         />
         <span className="meta hidden px-3 text-muted sm:block">{timecode(state.time)} / {timecode(state.duration)}</span>
         <button type="button" aria-pressed={!state.muted} onClick={() => { v().muted = !v().muted }} className={control}>{state.muted ? 'SOUND OFF' : 'SOUND ON'}</button>
-        <button type="button" onClick={fullscreen} className={control} aria-label="Fullscreen (F)">FULL</button>
+        <button type="button" onClick={fullscreen} className={control} aria-label="Full screen (F)">FULL</button>
       </div>
     </div>
   )

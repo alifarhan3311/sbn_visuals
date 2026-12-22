@@ -31,6 +31,9 @@ const schema = z
     SMTP_URL: optional,
     MAIL_FROM: withDefault('SBN Visuals <noreply@sbnvisuals.com>'),
     OWNER_NOTIFY_EMAIL: optional,
+    /** Set to the built client folder to serve the site from this server too. */
+    CLIENT_DIST: optional,
+    SENTRY_DSN: optional,
     CRON_ENABLED: z.preprocess(blank, z.enum(['true', 'false']).default('true')).transform((v) => v === 'true'),
     AI_ENABLED: z.preprocess(blank, z.enum(['true', 'false']).default('true')).transform((v) => v === 'true'),
     GEMINI_API_KEY: optional,

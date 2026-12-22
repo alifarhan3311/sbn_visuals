@@ -1,0 +1,122 @@
+# SBN Visuals
+
+Website, admin panel and client portal for SBN Visuals, Karachi.
+
+| Part | Address | For |
+|---|---|---|
+| Website | `/` | Visitors: work, services, enquiry form |
+| Admin | `/admin` | Sadiq and the team: leads, projects, calendar, delivery, invoices, site content |
+| Portal | `/portal` | Clients: review cuts, approve, download, message. Sign-in by emailed link |
+
+`client` is React and Vite. `server` is Express and MongoDB. Both read one `.env` in this folder.
+
+## Run it on your computer
+
+You need Node 22 or 24 and a MongoDB database.
+
+```bash
+npm install
+cp .env.example .env          # then fill in MONGODB_URI
+npm run seed                  # demo content, clearly marked as placeholder
+npm run create-owner -- you@example.com "Your Name"
+npm run dev
+```
+
+Open http://localhost:5173. If port 5000 is taken, set `PORT=5050` in `.env`, and change `API_URL` and `VITE_API_URL` to the same port.
+
+**Atlas connection fails with `querySrv ECONNREFUSED`?** Your network does not answer the lookup that `mongodb+srv://` needs. In Atlas choose Connect, Drivers, and an older driver version (2.2.12 or later) to get the longer `mongodb://` address, and use that. Also check that your IP address is allowed under Network Access.
+
+Tests: `npm test`. To include the database tests, set `TEST_MONGODB_URI` to a database with `test` in its name. **That database is wiped.**
+
+## Owner guide
+
+Sign in at `/admin`. Nothing on the site changes until you press Save or Publish.
+
+### Add a project
+1. Open **Projects** and press **New project**.
+2. Write the title, pick the type, and choose a cover image and the film. You can upload from the same window.
+3. Press **Save**. It is still a draft that only you can see.
+4. Press **Publish**. Drag rows in the list to change the order on the site.
+
+Delete the demo projects once you have real ones. Name a client only if they agreed to it.
+
+### Change pricing
+1. Open **Packages** and pick one.
+2. Change the starting price and what is included.
+3. Switch off **Price is only indicative** once the price is final.
+
+Add-on prices are in the same window. The enquiry form, the chat and the estimates all read from here.
+
+### Swap the showreel
+1. Open **Settings**.
+2. Pick a new film under **Showreel**, and a 9:16 one under **Showreel for phones, vertical**.
+3. Press **Save changes**.
+
+An H.264 MP4 at 1080p, under about 60 MB, works best.
+
+### Deliver to a client
+1. In **Leads**, open the enquiry and press **Convert to client**. They get an email with a sign-in link.
+2. In **Delivery**, open the project, upload the cut and press **Publish to client**.
+3. Their timed comments arrive in **Review inbox**. Upload the next version when it is ready.
+4. The client can download once they approve the cut, you tick the download box on that version, and the invoice is paid.
+
+### Undo a mistake
+Deleted items can be restored from the same list. **Audit log** shows who changed what.
+
+## Put it online
+
+There are two ways. Either way the site and the API must share one main domain, or browsers will block sign-in.
+
+### A. One server (simplest)
+Railway, Render or any VPS with Docker. The image runs the API and the site together.
+
+```bash
+docker build -t sbn --build-arg VITE_SITE_URL=https://sbnvisuals.com .
+docker run -d -p 5000:5000 --env-file production.env sbn
+```
+
+In `production.env` (no quotes around values) set `CLIENT_URL` and `API_URL` to `https://sbnvisuals.com`. Leave `CLIENT_DIST` out; the image sets it. Put HTTPS in front of it.
+
+### B. Site on Vercel or Netlify, API elsewhere
+1. Host the API from the same Dockerfile at `api.sbnvisuals.com`, with an empty `CLIENT_DIST=`.
+2. Import this repository in Vercel or Netlify. `vercel.json` and `netlify.toml` hold the settings. If your API address differs, change it there.
+3. In the site's build settings add `VITE_API_URL=https://api.sbnvisuals.com/api` and `VITE_SITE_URL=https://sbnvisuals.com`.
+4. On the API set `CLIENT_URL=https://sbnvisuals.com`, `API_URL=https://api.sbnvisuals.com` and `COOKIE_DOMAIN=.sbnvisuals.com`.
+
+### Settings the live server needs
+Every variable is explained in `.env.example`.
+
+| Setting | Without it |
+|---|---|
+| `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | The server will not start |
+| `CLOUDINARY_*` | Uploads do not work in production |
+| `RESEND_API_KEY` or `SMTP_URL` | Emails are saved to the mail log, not sent, so clients cannot get their sign-in links |
+| `GEMINI_API_KEY` | AI features stay hidden. Everything else works |
+| `SENTRY_DSN`, `VITE_SENTRY_DSN` | No error reports |
+
+Create the first owner on the server with `node server/dist/seed/create-owner.js you@example.com "Your Name"`.
+
+### Before launch
+- [ ] Change the database password if it was ever shared in a chat, and allow only the server's IP address in Atlas
+- [ ] Turn on two-step sign-in for each owner, under Account
+- [ ] Verify the sending domain in Resend
+- [ ] Replace the demo projects, showreel, prices, turnaround times, gear list and the profile PDF (`client/public/sbn-visuals-profile.pdf`)
+- [ ] Add social links, the portrait and the map position in Settings
+- [ ] Turn on Atlas backups and alerts. Backups need a paid cluster; on the free tier run `mongodump` on a schedule
+- [ ] Point an uptime monitor at `/api/health`. It answers 503 when the database is down
+- [ ] Run one copy of the API, or set `CRON_ENABLED=false` on the others
+
+## Where things are
+
+```
+client/src/features/site     website sections
+client/src/features/ai       brief builder, search, chat, references
+client/src/features/admin    admin panel
+client/src/features/portal   client portal
+server/src/models            database
+server/src/routes            API
+server/src/services/ai       prompts, price checks, daily token budget
+server/src/jobs              weekly digest, follow-up drafts, clean-up
+```
+
+The AI never sends a client a price that is not on the rate card, and estimates stay private until an owner approves them.
