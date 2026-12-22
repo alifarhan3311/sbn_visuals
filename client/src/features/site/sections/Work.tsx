@@ -7,6 +7,7 @@ import { useFinePointer, useReducedMotion } from '@/hooks/useMediaQuery'
 import { useProjects } from '@/hooks/useSite'
 import { clock } from '@/lib/format'
 import { TYPE_LABEL } from '@/lib/labels'
+import { readIntent, useIntent } from '@/lib/intent'
 import { useSequence } from '@/lib/sequence'
 import { useShortlist } from '@/lib/shortlist'
 import type { Project, ProjectType } from '@/types/api'
@@ -26,9 +27,10 @@ export function StarButton({ project, className = '' }: { project: Project; clas
 }
 
 export function ProjectCard({ project, ratio, note }: { project: Project; ratio: keyof typeof RATIO_CLASS; note?: string }) {
+  const suggest = useIntent((s) => s.suggest)
   return (
     <article className="group relative">
-      <Link to={`/work/${project.slug}`} preventScrollReset data-cursor="bracket" className="block">
+      <Link onClick={() => suggest(readIntent(project.type))} to={`/work/${project.slug}`} preventScrollReset data-cursor="bracket" className="block">
         <Thumb media={project.cover ?? project.reel} className={RATIO_CLASS[ratio]} />
         <div className="mt-3 pr-10">
           <h3 className="text-lg leading-6 font-semibold">{project.title}</h3>
@@ -47,6 +49,7 @@ function Bin({ projects }: { projects: Project[] }) {
   const target = useRef<ScrubTarget | null>(null)
   const canScrub = useFinePointer() && !useReducedMotion()
   const rect = useRef<DOMRect | null>(null)
+  const suggest = useIntent((s) => s.suggest)
   return (
     <div onPointerLeave={() => { target.current = null }}>
       <div aria-hidden className={`meta hidden border-b border-line py-2 pr-12 text-muted md:grid ${COLS} gap-4`}>
@@ -59,6 +62,7 @@ function Bin({ projects }: { projects: Project[] }) {
             <li key={project._id} className="relative border-b border-line">
               <Link
                 to={`/work/${project.slug}`} preventScrollReset data-cursor="bracket" data-project={project._id}
+                onClick={() => suggest(readIntent(project.type))}
                 onPointerEnter={(e) => { rect.current = e.currentTarget.getBoundingClientRect() }}
                 onPointerMove={(e) => {
                   const r = rect.current

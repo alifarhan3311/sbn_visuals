@@ -68,7 +68,7 @@ export function Export({ children }: { children?: ReactNode }) {
   const { data: services } = useServices()
   const { data: packages } = usePackages()
   const { data: availability } = useAvailability()
-  const { service, tier, brief, setService, setTier, setBrief } = useExport()
+  const { service, tier, brief, date, locations: planned, setService, setTier, setBrief } = useExport()
   const [addOns, setAddOns] = useState<string[]>([])
   const lastSubmit = useRef(0)
   const { register, handleSubmit, control, setValue, watch, formState: { errors } } = useForm<Values>({
@@ -78,6 +78,9 @@ export function Export({ children }: { children?: ReactNode }) {
   const picked = watch('serviceSlug')
   const locations = watch('locationCount')
   useEffect(() => { if (services?.some((s) => s.slug === service)) setValue('serviceSlug', service) }, [service, services, setValue])
+
+  useEffect(() => { if (date) setValue('shootDate', date) }, [date, setValue])
+  useEffect(() => { if (planned) setValue('locationCount', planned) }, [planned, setValue])
 
   const send = useMutation({
     mutationFn: (v: Values) => api.post('/public/leads', {

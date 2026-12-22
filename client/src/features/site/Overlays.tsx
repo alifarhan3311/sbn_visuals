@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { CloseButton, Dialog } from '@/components/ui/Dialog'
 import { useCopy } from '@/hooks/useCopy'
@@ -10,6 +10,8 @@ import { storage, track } from '@/lib/analytics'
 import { api } from '@/lib/api'
 import { useShortlist } from '@/lib/shortlist'
 import { useExport } from './exportStore'
+
+const Concierge = lazy(() => import('@/features/ai/Concierge'))
 
 export function Shortcuts() {
   const [open, setOpen] = useState(false)
@@ -43,6 +45,7 @@ export function FloatingActions() {
   const { ids, toggle } = useShortlist()
   const service = useExport((s) => s.service)
   const [open, setOpen] = useState(false)
+  const [asking, setAsking] = useState(false)
   const { copied, copy } = useCopy()
   const share = useMutation({ mutationFn: () => api.post<{ slug: string }>('/public/moodboard', { projectIds: ids }) })
   const name = services?.find((s) => s.slug === service)?.name.toLowerCase() ?? '[service]'
@@ -51,6 +54,8 @@ export function FloatingActions() {
   return (
     <div className="fixed right-3 bottom-[calc(var(--timeline-h)+12px)] z-40 flex gap-1 sm:right-6">
       {items.length > 0 && <Button variant="outline" className="bg-ink" onClick={() => { share.reset(); setOpen(true) }}>★ {items.length}<span className="sr-only"> in moodboard</span></Button>}
+      {settings?.aiEnabled && <Button variant="outline" className="bg-ink" onClick={() => setAsking(true)}>Ask</Button>}
+      {asking && <Suspense fallback={null}><Concierge onClose={() => setAsking(false)} /></Suspense>}
       {settings && (
         <a href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Salam, SBN Visuals — I need a ${name} shoot`)}`} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { serviceSlug: service || undefined })}
           className="meta inline-flex h-10 items-center bg-paper px-4 text-[13px] font-semibold text-ink hover:bg-muted">WhatsApp</a>

@@ -55,7 +55,7 @@ function Version({ d, project }: { d: VersionCard; project: string }) {
       <div className="flex items-center justify-between gap-4"><Link to={`/portal/projects/${project}/review/${d._id}`} className="flex min-h-10 items-center text-lg font-semibold underline underline-offset-4">{d.label}</Link><VersionBadge status={d.status} /></div>
       <p className="text-sm text-muted">Shared {shortDate(d.createdAt)}</p>
       {d.changeSummary && <p className="mt-2 whitespace-pre-line">{d.changeSummary}</p>}
-      {d.download.allowed ? <div className="mt-3"><p className="mb-2 font-semibold">Download</p><div className="flex flex-wrap gap-2">{SIZES.map(([v, l]) => <Button key={v} disabled={get.isPending} onClick={() => get.mutate(v)}>{l}</Button>)}{d.subtitles.map((s) => <a key={s} className={buttonClass('ghost')} href={`${api.base}/client/deliverables/${d._id}/subtitles/${s}`} download>{s === 'en' ? 'English' : 'Urdu'} subtitles</a>)}</div></div> : d.status === 'approved' && <p className="mt-3 text-muted">{d.download.reason}.</p>}
+      {d.download.allowed ? <div className="mt-3"><p className="mb-2 font-semibold">Download</p><div className="flex flex-wrap gap-2">{SIZES.map(([v, l]) => <Button key={v} disabled={get.isPending} onClick={() => get.mutate(v)}>{l}</Button>)}{d.burnedIn.map((s) => <Button key={s} disabled={get.isPending} onClick={() => get.mutate(`burned-${s}`)}>With {s === 'en' ? 'English' : 'Urdu'} subtitles</Button>)}{d.subtitles.map((s) => <a key={s} className={buttonClass('ghost')} href={`${api.base}/client/deliverables/${d._id}/subtitles/${s}`} download>{s === 'en' ? 'English' : 'Urdu'} subtitle file</a>)}</div></div> : d.status === 'approved' && <p className="mt-3 text-muted">{d.download.reason}.</p>}
     </li>
   )
 }

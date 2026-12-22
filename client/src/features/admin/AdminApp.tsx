@@ -11,6 +11,7 @@ import { Empty, Loading, PageHead, Toaster } from './ui'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Leads = lazy(() => import('./pages/Leads'))
+const FollowUps = lazy(() => import('./pages/FollowUps'))
 const Calendar = lazy(() => import('./pages/Calendar'))
 const Delivery = lazy(() => import('./pages/Delivery'))
 const Review = lazy(() => import('./pages/Review'))
@@ -24,7 +25,7 @@ const MailLog = lazy(() => import('./pages/Logs').then((m) => ({ default: m.Mail
 const AiUsage = lazy(() => import('./pages/Logs').then((m) => ({ default: m.AiUsage })))
 
 const NAV: { title: string; owner?: boolean; items: [string, string][] }[] = [
-  { title: 'Work', items: [['', 'Dashboard'], ['leads', 'Leads'], ['calendar', 'Calendar'], ['clients', 'Clients'], ['delivery', 'Delivery'], ['review', 'Review inbox'], ['invoices', 'Invoices']] },
+  { title: 'Work', items: [['', 'Dashboard'], ['leads', 'Leads'], ['follow-ups', 'Follow-ups'], ['calendar', 'Calendar'], ['clients', 'Clients'], ['delivery', 'Delivery'], ['review', 'Review inbox'], ['invoices', 'Invoices']] },
   { title: 'Site', items: [['projects', 'Projects'], ['media', 'Media'], ['services', 'Services'], ['packages', 'Packages'], ['gear', 'Gear'], ['faqs', 'FAQs'], ['testimonials', 'Testimonials'], ['logos', 'Client logos'], ['analytics', 'Analytics']] },
   { title: 'Owner', owner: true, items: [['settings', 'Settings'], ['users', 'Users'], ['ai-usage', 'AI usage'], ['mail', 'Mail log'], ['audit', 'Audit log']] },
 ]
@@ -79,6 +80,7 @@ function Shell({ me }: { me: Me }) {
           <Routes>
             <Route index element={<Dashboard />} />
             <Route path="leads" element={<Leads />} />
+            <Route path="follow-ups" element={<FollowUps />} />
             <Route path="calendar" element={<Calendar />} />
             <Route path="delivery/:id" element={<Delivery />} />
             <Route path="review" element={<Review />} />

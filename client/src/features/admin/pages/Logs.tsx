@@ -56,7 +56,7 @@ export function AiUsage() {
   const { data, error, page, set } = useLog<Usage>('ai-usage')
   if (error) return <Failed error={error} />
   if (!data) return <Loading />
-  const usd = (n?: number) => `$${(n ?? 0).toFixed(4)}`
+  const usd = (n?: number) => (n ? `$${n.toFixed(4)}` : '—')
   return (
     <>
       <PageHead title="AI usage"><span className="meta">{data.state.used.toLocaleString()} of {data.state.budget.toLocaleString()} tokens today</span></PageHead>

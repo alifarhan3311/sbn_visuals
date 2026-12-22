@@ -1,9 +1,12 @@
 import { useIsFetching } from '@tanstack/react-query'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Outlet, useLocation, useMatch } from 'react-router'
 import { useSettings } from '@/hooks/useSite'
 import { track } from '@/lib/analytics'
 import { goToClip, useSequence } from '@/lib/sequence'
+import { Assist } from '@/features/ai/Assist'
+import { WorkSearch, type SearchResults } from '@/features/ai/WorkSearch'
+import { intentOnArrival, useIntent } from '@/lib/intent'
 import { Loader } from './Loader'
 import { FloatingActions, Shortcuts } from './Overlays'
 import { absoluteUrl, Seo, SITE } from './Seo'
@@ -34,6 +37,8 @@ function Footer() {
 
 export default function SitePage() {
   const { data: settings } = useSettings()
+  const [results, setResults] = useState<SearchResults | null>(null)
+  const adapted = useIntent((s) => !s.dismissed) ? intentOnArrival : null
   const onCase = useMatch('/work/:slug')
   const { hash } = useLocation()
   const ready = useSequence((s) => s.clips.length > 0)
@@ -57,10 +62,13 @@ export default function SitePage() {
 
   if (settings?.maintenanceMode) return <Slate title="Back after the cut" text={`We are updating the site. Reach us at ${settings.phone} or ${settings.email}.`} />
 
+  const start = () => { goToClip('export'); if (settings?.aiEnabled) window.dispatchEvent(new Event('sbn:brief')) }
   const sections: Record<string, ReactNode> = {
-    hero: <Hero onStart={() => goToClip('export')} />, work: <Work />, services: <Services />, process: <Process />, studio: <Studio />, export: <Export />,
+    hero: <Hero onStart={start} />, work: <Work search={<WorkSearch results={results} onResults={setResults} />} results={results} />, services: <Services />, process: <Process />, studio: <Studio />, export: <Export><Assist /></Export>,
   }
-  const order = settings?.sectionOrder?.length ? settings.sectionOrder : DEFAULT_ORDER
+  const base = settings?.sectionOrder?.length ? settings.sectionOrder : DEFAULT_ORDER
+  // Someone who came for a specific service sees services straight after the hero.
+  const order = adapted === 'product' || adapted === 'event' ? ['hero', 'services', ...base.filter((k) => k !== 'hero' && k !== 'services')] : base
   return (
     <SiteLayout>
       <Loader />

@@ -30,6 +30,8 @@ export const useIntent = create<IntentState>((set, get) => ({
   },
   reset: () => { storage.set('sbn:intent-off', '1', 'session'); save(''); set({ dismissed: true }) },
 }))
+/** Known before the page is drawn, so section order can follow it without anything jumping. */
+export const intentOnArrival = first
 if (first) { save(first); storage.set('sbn:swapped', '1', 'session') }
 
 export const intent = { current: () => { const s = useIntent.getState(); return s.dismissed ? null : s.value } }

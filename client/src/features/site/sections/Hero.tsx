@@ -5,12 +5,20 @@ import { Brackets, videoSources } from '@/components/work/Frame'
 import { Player } from '@/components/work/Player'
 import { isSlowConnection } from '@/hooks/useConnection'
 import { useReducedMotion } from '@/hooks/useMediaQuery'
-import { useSettings } from '@/hooks/useSite'
+import { useProjects, useSettings } from '@/hooks/useSite'
 import { track } from '@/lib/analytics'
 import { gsap, useGSAP } from '@/lib/gsap'
+import { useIntent, type Intent } from '@/lib/intent'
 import { goToClip, useSequence } from '@/lib/sequence'
 
 const FRAME = { '16:9': 'aspect-video w-full', '9:16': 'aspect-[9/16] h-full', '1:1': 'aspect-square h-full' }
+
+const ADAPTED: Record<Intent, { cta: string; notice: string }> = {
+  vertical: { cta: 'Start a reel', notice: 'Showing vertical work first.' },
+  product: { cta: 'Start a product shoot', notice: 'Showing product work first.' },
+  event: { cta: 'Book event coverage', notice: 'Showing event work first.' },
+  brand: { cta: 'Start a brand film', notice: 'Showing brand films first.' },
+}
 
 export function Hero({ onStart }: { onStart: () => void }) {
   const { data: settings } = useSettings()
@@ -19,7 +27,11 @@ export function Hero({ onStart }: { onStart: () => void }) {
   const [open, setOpen] = useState(false)
   const [wantsPlay, setWantsPlay] = useState(!isSlowConnection())
   const picture = useRef<HTMLDivElement>(null)
-  const reel = aspect === '9:16' ? (settings?.showreelVertical ?? settings?.showreel) : settings?.showreel
+  const { value, dismissed, reset } = useIntent()
+  const intent = dismissed ? null : value
+  const { data: projects } = useProjects()
+  const matching = intent && intent !== 'vertical' ? projects?.items.find((p) => p.type.startsWith(intent) && p.reel?.resourceType === 'video')?.reel : undefined
+  const reel = aspect === '9:16' || (intent === 'vertical' && aspect === '16:9') ? (settings?.showreelVertical ?? settings?.showreel) : (matching ?? settings?.showreel)
 
   // The hero is the only place on the site that dissolves.
   useGSAP(() => {
@@ -34,7 +46,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
           <div ref={picture} className={`relative shrink-0 ${aspect === '16:9' ? 'size-full' : FRAME[aspect]}`}>
             {reel && (
               <>
-                <img src={reel.posterUrl} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+                <img src={reel.posterUrl} alt="" {...{ fetchpriority: 'high' }} className="absolute inset-0 size-full object-cover" />
                 {wantsPlay && !reduced && (
                   <video key={reel._id} autoPlay muted loop playsInline preload="metadata" poster={reel.posterUrl} aria-hidden className="absolute inset-0 size-full object-cover">
                     {videoSources(reel)}
@@ -52,11 +64,12 @@ export function Hero({ onStart }: { onStart: () => void }) {
 
         <div className="relative flex w-full flex-col self-stretch p-7 sm:p-[6.5%]">
           <p className="meta text-paper/90">SBN VISUALS<br />SCENE 01 — KARACHI</p>
+          {intent && <p className="mt-3 text-sm">{ADAPTED[intent].notice} <button type="button" onClick={reset} className="min-h-8 underline underline-offset-4">Show everything</button></p>}
           <h1 className="display mt-auto text-[clamp(3.25rem,12.5vw,12.5rem)] leading-[0.82]">
             <span className="block">We shoot, </span><span className="block">cut, and </span><span className="block">grade.</span>
           </h1>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button variant="primary" onClick={onStart}>Start a project</Button>
+            <Button variant="primary" onClick={onStart}>{intent ? ADAPTED[intent].cta : 'Start a project'}</Button>
             <button type="button" disabled={!settings?.showreel} onClick={() => { setOpen(true); track('reel_play') }} className={buttonClass('outline', 'bg-ink/60')}>► Play showreel</button>
             {!wantsPlay && !reduced && <Button variant="ghost" onClick={() => setWantsPlay(true)}>Tap to play background</Button>}
             <a href="#work" onClick={(e) => { e.preventDefault(); goToClip('work') }} aria-label="Scroll to work" className="ml-auto hidden h-14 w-8 justify-center sm:flex">

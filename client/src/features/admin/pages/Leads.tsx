@@ -8,6 +8,7 @@ import { BUDGET_OPTIONS } from '@/lib/options'
 import type { Lead, LeadStatus, Page } from '@/types/admin'
 import { useAi } from '../ai'
 import { inputClass } from '../Form'
+import { Documents } from '../Documents'
 import { Drawer, Empty, Failed, Loading, PageHead, Panel, Status, toast, toastError } from '../ui'
 
 const COLUMNS: [LeadStatus, string][] = [['new', 'New'], ['contacted', 'Contacted'], ['quoted', 'Quoted'], ['won', 'Won'], ['lost', 'Lost']]
@@ -90,6 +91,7 @@ function LeadDrawer({ id, onClose, refresh }: { id: string; onClose: () => void;
           <Estimate lead={lead} done={done('Estimate saved')} />
         </div>
         {lead.recommendedAddOns.length > 0 && <Panel title="Add-ons">{lead.recommendedAddOns.map((a) => <p key={a.name} className="flex justify-between gap-4 py-1"><span>{a.name} <span className="text-muted">{a.reason}</span></span><span className="meta whitespace-nowrap">{pkr(a.pricePKR)}</span></p>)}</Panel>}
+        <Documents lead={lead} />
         <Reply lead={lead} done={done('Sent')} />
         <Notes lead={lead} done={done('Note added')} />
       </div>
@@ -100,12 +102,15 @@ function LeadDrawer({ id, onClose, refresh }: { id: string; onClose: () => void;
 function Estimate({ lead, done }: { lead: Lead; done: () => void }) {
   const [min, setMin] = useState(lead.estimate?.minPKR ?? 0)
   const [max, setMax] = useState(lead.estimate?.maxPKR ?? 0)
+  const amount = Math.round((min + max) / 2)
+  const check = useMutation({ mutationFn: () => api.get<{ verdict: string; message: string }>(`/admin/leads/${lead._id}/pricing-check?amount=${amount}`), onError: toastError })
   const approve = useMutation({ mutationFn: () => api.post(`/admin/leads/${lead._id}/estimate/approve`, { minPKR: min, maxPKR: max }), onSuccess: done, onError: toastError })
   return (
     <Panel title="Estimate" actions={<Status value={lead.estimate?.approvedByAdmin ? 'approved' : 'private'} />}>
       <p className="mb-3 text-sm leading-5 text-muted">{lead.estimate?.rationale ?? 'No estimate was made.'} {lead.estimate?.confidence && `Confidence: ${lead.estimate.confidence}.`}</p>
       <div className="flex gap-2"><input aria-label="From, PKR" type="number" min={0} value={min} onChange={(e) => setMin(Number(e.target.value))} className={inputClass} /><input aria-label="To, PKR" type="number" min={0} value={max} onChange={(e) => setMax(Number(e.target.value))} className={inputClass} /></div>
-      <Button className="mt-2" disabled={approve.isPending} onClick={() => approve.mutate()}>{lead.estimate?.approvedByAdmin ? 'Update' : 'Approve range'}</Button>
+      <div className="mt-2 flex flex-wrap gap-2"><Button disabled={approve.isPending} onClick={() => approve.mutate()}>{lead.estimate?.approvedByAdmin ? 'Update' : 'Approve range'}</Button><Button variant="ghost" disabled={check.isPending || !amount} onClick={() => check.mutate()}>Compare with past deals</Button></div>
+      {check.data && <p role="status" className={`mt-2 text-sm leading-5 ${check.data.verdict === 'low' ? 'text-warn' : ''}`}>{check.data.message}</p>}
     </Panel>
   )
 }
