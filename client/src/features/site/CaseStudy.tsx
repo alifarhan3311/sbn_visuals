@@ -8,9 +8,10 @@ import { Player } from '@/components/work/Player'
 import { MediaOffline } from '@/components/work/Frame'
 import { track } from '@/lib/analytics'
 import { api, ApiError } from '@/lib/api'
+import { TYPE_LABEL } from '@/lib/labels'
 import type { Project } from '@/types/api'
 import { absoluteUrl, Seo } from './Seo'
-import { StarButton, TYPE_LABEL } from './sections/Work'
+import { StarButton } from './sections/Work'
 
 /** Full-bleed overlay at /work/:slug, so every case study has its own address. */
 export function CaseStudy() {

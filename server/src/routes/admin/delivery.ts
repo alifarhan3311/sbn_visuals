@@ -97,6 +97,11 @@ deliveryRouter.post('/deliverables', wrap(async (req, res) => {
   })
   ok(res, deliverable, 201)
 }))
+deliveryRouter.get('/deliverables/:id', wrap(async (req, res) => {
+  const deliverable = await Deliverable.findOne({ _id: id.parse(req.params.id) }).lean()
+  if (!deliverable) throw notFound('Version')
+  ok(res, { ...(await withPlayback(deliverable)), project: await ClientProject.findOne({ _id: deliverable.clientProjectId }).select('title').lean() })
+}))
 deliveryRouter.patch('/deliverables/:id', wrap(async (req, res) => {
   const input = z.object({ label: text(120), notesFromTeam: text(4000), downloadEnabled: z.boolean(), changeSummary: z.object({ text: text(2000) }) }).partial().parse(req.body)
   const deliverable = await Deliverable.findOne({ _id: id.parse(req.params.id) })

@@ -6,13 +6,11 @@ import { Section } from '@/components/ui/Section'
 import { useFinePointer, useReducedMotion } from '@/hooks/useMediaQuery'
 import { useProjects } from '@/hooks/useSite'
 import { clock } from '@/lib/format'
+import { TYPE_LABEL } from '@/lib/labels'
 import { useSequence } from '@/lib/sequence'
 import { useShortlist } from '@/lib/shortlist'
 import type { Project, ProjectType } from '@/types/api'
 
-export const TYPE_LABEL: Record<ProjectType, string> = {
-  'brand-film': 'Brand film', product: 'Product', event: 'Event', photography: 'Photography', motion: 'Motion', vertical: 'Vertical', podcast: 'Podcast',
-}
 const RATIO_CLASS = { '16:9': 'aspect-video', '9:16': 'aspect-[9/16]', '1:1': 'aspect-square' }
 const duration = (p: Project) => (p.durationSeconds ? clock(p.durationSeconds) : '—')
 

@@ -4,7 +4,7 @@ import { env } from '../config/env.js'
 import { Client, User } from '../models/index.js'
 import { AppError, wrap } from '../utils/http.js'
 
-export interface AdminActor { id: string; name: string; email: string; role: 'owner' | 'editor'; sessionId: string }
+export interface AdminActor { id: string; name: string; email: string; role: 'owner' | 'editor'; sessionId: string; twoFactorEnabled: boolean }
 export interface ClientActor { id: string; name: string; email: string }
 declare module 'express-serve-static-core' {
   interface Request { admin?: AdminActor; client?: ClientActor }
@@ -57,7 +57,7 @@ export async function readAdmin(req: Request): Promise<AdminActor | null> {
   if (!payload) return null
   // Checked against the database each time, so a forced logout or role change applies at once.
   const user = await User.findOne({ _id: payload.sub, isActive: true, 'sessions.id': payload.sid }).lean()
-  return user ? { id: String(user._id), name: user.name, email: user.email, role: user.role as AdminActor['role'], sessionId: payload.sid } : null
+  return user ? { id: String(user._id), name: user.name, email: user.email, role: user.role as AdminActor['role'], sessionId: payload.sid, twoFactorEnabled: Boolean(user.twoFactorEnabled) } : null
 }
 
 export const requireAdmin: RequestHandler = wrap(async (req, _res, next) => {
