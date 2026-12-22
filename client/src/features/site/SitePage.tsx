@@ -1,17 +1,91 @@
+import { useIsFetching } from '@tanstack/react-query'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { Outlet, useLocation, useMatch } from 'react-router'
+import { useSettings } from '@/hooks/useSite'
+import { track } from '@/lib/analytics'
+import { goToClip, useSequence } from '@/lib/sequence'
+import { Loader } from './Loader'
+import { FloatingActions, Shortcuts } from './Overlays'
+import { absoluteUrl, Seo, SITE } from './Seo'
+import { Slate } from './Slate'
 import { SiteLayout } from './SiteLayout'
+import { Export } from './sections/Export'
+import { Hero } from './sections/Hero'
+import { Process } from './sections/Process'
+import { Services } from './sections/Services'
+import { Studio } from './sections/Studio'
+import { Work } from './sections/Work'
 
-const CLIPS = [['hero', 'C01_HERO'], ['work', 'C02_WORK'], ['services', 'C03_SERVICES'], ['process', 'C04_PROCESS'], ['studio', 'C05_STUDIO'], ['export', 'C06_EXPORT']]
+const DEFAULT_ORDER = ['hero', 'work', 'services', 'process', 'studio', 'export']
+
+function Footer() {
+  const { data } = useSettings()
+  return (
+    <footer className="border-t border-line px-4 pt-24 pb-[calc(var(--timeline-h)+80px)] sm:px-6 lg:px-12">
+      <p className="display text-[clamp(2.5rem,8vw,8rem)]">End of sequence</p>
+      <div className="meta mt-8 flex flex-wrap justify-between gap-4 text-muted">
+        <p>© {new Date().getFullYear()} {data?.brandName ?? 'SBN Visuals'}</p>
+        {data && data.socials.length > 0 && <ul className="flex gap-6">{data.socials.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="hover:text-paper">{s.platform}</a></li>)}</ul>}
+        <p>Directed and graded by {data?.ownerName ?? 'SBN'}</p>
+      </div>
+    </footer>
+  )
+}
 
 export default function SitePage() {
+  const { data: settings } = useSettings()
+  const onCase = useMatch('/work/:slug')
+  const { hash } = useLocation()
+  const ready = useSequence((s) => s.clips.length > 0)
+
+  useEffect(() => track('page_view'), [])
+  // A link such as /?service=x#export has to wait for the content above the target, or it lands short.
+  const loading = useIsFetching({ queryKey: ['public'] }) > 0
+  const landed = useRef(false)
+  useEffect(() => {
+    if (!ready || loading || landed.current) return
+    landed.current = true
+    if (hash.length < 2) return
+    // Pinning adds height a moment after the content arrives: go once the page stops growing.
+    let height = 0
+    const timer = setInterval(() => {
+      const next = document.documentElement.scrollHeight
+      if (next === height) { clearInterval(timer); goToClip(hash.slice(1)) }
+      height = next
+    }, 150)
+  }, [ready, loading, hash])
+
+  if (settings?.maintenanceMode) return <Slate title="Back after the cut" text={`We are updating the site. Reach us at ${settings.phone} or ${settings.email}.`} />
+
+  const sections: Record<string, ReactNode> = {
+    hero: <Hero onStart={() => goToClip('export')} />, work: <Work />, services: <Services />, process: <Process />, studio: <Studio />, export: <Export />,
+  }
+  const order = settings?.sectionOrder?.length ? settings.sectionOrder : DEFAULT_ORDER
   return (
     <SiteLayout>
-      {CLIPS.map(([id, label]) => (
-        <section key={id} id={id} data-clip={label} tabIndex={-1} className="min-h-screen px-6 py-24">
-          <p className="meta text-muted">{label}</p>
-          <h2 className="display mt-8 text-8xl">{id}</h2>
-          <p className="meta hatch mt-8 grid aspect-video max-w-2xl place-items-center border border-line text-muted">MEDIA OFFLINE</p>
-        </section>
-      ))}
+      <Loader />
+      {!onCase && (
+        <Seo
+          title={settings?.seo?.title || 'SBN Visuals | Visual production agency, Karachi'} description={settings?.seo?.description} path="/" image={settings?.seo?.ogImage?.url ?? settings?.showreel?.posterUrl}
+          jsonLd={settings && {
+            '@context': 'https://schema.org', '@type': 'LocalBusiness', name: settings.brandName, url: SITE, telephone: `+${settings.whatsapp}`, email: settings.email,
+            image: absoluteUrl(settings.showreel?.posterUrl), founder: { '@type': 'Person', name: settings.ownerName }, hasMap: settings.mapsUrl,
+            address: { '@type': 'PostalAddress', streetAddress: settings.address, addressLocality: 'Karachi', addressCountry: 'PK' },
+            ...(settings.geo?.lat && settings.geo.lng ? { geo: { '@type': 'GeoCoordinates', latitude: settings.geo.lat, longitude: settings.geo.lng } } : {}),
+            sameAs: settings.socials.map((s) => s.url),
+          }}
+        />
+      )}
+      {settings?.announcement?.isActive && settings.announcement.text && (
+        <p className="meta absolute inset-x-0 top-[calc(var(--hud-h)+12px)] z-10 bg-paper px-6 py-2 text-center text-ink">
+          {settings.announcement.href ? <a href={settings.announcement.href} className="underline">{settings.announcement.text}</a> : settings.announcement.text}
+        </p>
+      )}
+      {order.filter((key) => settings?.sectionVisibility?.[key] !== false).map((key) => <div key={key}>{sections[key]}</div>)}
+      <Footer />
+      <FloatingActions />
+      <Shortcuts />
+      <Outlet />
     </SiteLayout>
   )
 }

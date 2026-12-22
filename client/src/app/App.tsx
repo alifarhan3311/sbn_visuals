@@ -3,6 +3,9 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 
 const SitePage = lazy(() => import('@/features/site/SitePage'))
+const CaseStudy = lazy(() => import('@/features/site/CaseStudy').then((m) => ({ default: m.CaseStudy })))
+const MoodboardPage = lazy(() => import('@/features/site/MoodboardPage'))
+const NotFound = lazy(() => import('@/features/site/Slate'))
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false } },
@@ -14,7 +17,11 @@ export function App() {
       <BrowserRouter>
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<SitePage />} />
+            <Route path="/" element={<SitePage />}>
+              <Route path="work/:slug" element={<Suspense fallback={null}><CaseStudy /></Suspense>} />
+            </Route>
+            <Route path="/moodboard/:slug" element={<MoodboardPage />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </BrowserRouter>

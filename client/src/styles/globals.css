@@ -90,6 +90,10 @@
 
 /* ── playhead cursor ───────────────────────────────────── */
 html.has-playhead-cursor, html.has-playhead-cursor *:not(input, textarea, select) { cursor: none; }
+/* Dialogs sit in the top layer, above the custom cursor. */
+html.has-playhead-cursor dialog, html.has-playhead-cursor dialog *:not(input, button, a) { cursor: auto; }
+html.has-playhead-cursor dialog :is(button, a) { cursor: pointer; }
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

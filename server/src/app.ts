@@ -3,16 +3,27 @@ import express from 'express'
 import helmet from 'helmet'
 import { env } from './config/env.js'
 import { errorHandler, notFoundHandler } from './middleware/error.js'
+import { aiRouter } from './routes/ai/index.js'
+import { filesRouter } from './routes/files.js'
 import { healthRouter } from './routes/health.js'
+import { publicRouter } from './routes/public/index.js'
+import { seoRouter } from './routes/seo.js'
 
 export function createApp() {
   const app = express()
   app.disable('x-powered-by')
+  // One proxy (Railway, Render, nginx) sits in front in production; rate limits need the real client IP.
+  if (env.isProduction) app.set('trust proxy', 1)
   app.use(helmet())
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }))
   app.use(express.json({ limit: '1mb' }))
+  app.use('/api/public/events', express.text({ limit: '8kb' }))
 
   app.use('/api/health', healthRouter)
+  app.use('/api/files', filesRouter)
+  app.use('/api/public', publicRouter)
+  app.use('/api/ai', aiRouter)
+  app.use('/api', seoRouter)
 
   app.use(notFoundHandler)
   app.use(errorHandler)

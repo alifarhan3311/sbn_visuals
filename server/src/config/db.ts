@@ -1,6 +1,13 @@
 import mongoose from 'mongoose'
 import { env } from './env.js'
 
+/** Creates missing indexes. Never drops one, so it is safe on every start. */
+async function syncIndexes() {
+  for (const model of Object.values(mongoose.models)) {
+    await model.createIndexes().catch((e) => console.error(`[db] indexes for ${model.modelName}: ${(e as Error).message}`))
+  }
+}
+
 export type DbStatus = 'connected' | 'connecting' | 'disconnected' | 'not-configured'
 
 const RETRY_MS = 5_000
@@ -24,6 +31,7 @@ export async function connectDb(): Promise<void> {
     try {
       await mongoose.connect(env.MONGODB_URI, { serverSelectionTimeoutMS: 8_000, autoIndex: false })
       console.log('[db] connected')
+      await syncIndexes()
       return
     } catch (error) {
       console.error(`[db] ${(error as Error).message}; retrying in ${RETRY_MS / 1000}s`)
