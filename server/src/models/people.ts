@@ -64,3 +64,13 @@ const magicToken = new Schema({
   ip: String,
 })
 export const MagicToken = defineModel('MagicToken', magicToken)
+
+/** Check-in notes for quiet clients. Drafts only: nothing leaves until an admin sends it. */
+export const OutreachDraft = defineModel('OutreachDraft', new Schema({
+  clientId: { type: ObjectId, ref: 'Client', required: true, index: true },
+  subject: String,
+  body: String,
+  reason: String,
+  status: oneOf(['draft', 'sent', 'dismissed'], 'draft'),
+  sentAt: Date,
+}))

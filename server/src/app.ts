@@ -19,7 +19,8 @@ export function createApp() {
   app.disable('x-powered-by')
   // One proxy (Railway, Render, nginx) sits in front in production; rate limits need the real client IP.
   if (env.isProduction) app.set('trust proxy', 1)
-  app.use(helmet())
+  // The site may live on another subdomain; CORS decides who can read, so this header must not block it first.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }))
   app.use(express.json({ limit: '1mb' }))
   app.use('/api/public/events', express.text({ limit: '8kb' }))

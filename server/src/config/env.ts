@@ -31,6 +31,7 @@ const schema = z
     SMTP_URL: optional,
     MAIL_FROM: withDefault('SBN Visuals <noreply@sbnvisuals.com>'),
     OWNER_NOTIFY_EMAIL: optional,
+    CRON_ENABLED: z.preprocess(blank, z.enum(['true', 'false']).default('true')).transform((v) => v === 'true'),
     AI_ENABLED: z.preprocess(blank, z.enum(['true', 'false']).default('true')).transform((v) => v === 'true'),
     GEMINI_API_KEY: optional,
     GEMINI_BASE_URL: withDefault('https://generativelanguage.googleapis.com/v1beta'),

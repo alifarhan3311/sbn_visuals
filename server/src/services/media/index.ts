@@ -159,3 +159,27 @@ function localSigned(name: string, minutes: number) {
 export const localReadAllowed = (name: string, expires: unknown, signature: unknown) =>
   name.startsWith('sbn_public_') ||
   (typeof expires === 'string' && typeof signature === 'string' && Number(expires) > Date.now() && safeEqual(signature, hmac(`read:${name}:${expires}`)))
+
+const deliveryType = (m: StoredMedia) => (m.access === 'private' ? 'authenticated' : 'upload')
+
+/** Small stills and a sound file for the AI layer, made by Cloudinary on request. */
+export function aiMediaUrls(m: StoredMedia & { duration?: number | null }) {
+  const base = { resource_type: m.resourceType ?? 'image', type: deliveryType(m), sign_url: true }
+  const small = { crop: 'limit', width: 768, quality: 'auto' }
+  const seconds = m.resourceType === 'video' ? [0.08, 0.25, 0.45, 0.65, 0.85].map((f) => Math.round(f * (m.duration ?? 10) * 10) / 10) : [0]
+  return {
+    frames: seconds.map((s) => ({ seconds: s, url: cld(m.publicId, { ...base, format: 'jpg', transformation: [m.resourceType === 'video' ? { start_offset: s, ...small } : small] }) })),
+    audio: cld(m.publicId, { ...base, format: 'mp3', transformation: [{ audio_codec: 'mp3', bit_rate: '64k' }] }),
+  }
+}
+
+/** Video with the subtitles drawn into the picture. Cloudinary only; null with the local driver. */
+export async function burnSubtitles(m: StoredMedia, srt: string, lang: 'en' | 'ur'): Promise<string | null> {
+  if (!useCloudinary || m.provider !== 'cloudinary') return null
+  const file = await cloudinary.uploader.upload(`data:text/plain;base64,${Buffer.from(srt).toString('base64')}`, { resource_type: 'raw', public_id: `sbn/subtitles/${randomToken(12)}.srt`, type: deliveryType(m) })
+  const font = lang === 'ur' ? 'Noto Naskh Arabic' : 'Arial'
+  return cld(m.publicId, {
+    resource_type: 'video', type: deliveryType(m), sign_url: true, format: 'mp4',
+    transformation: [{ crop: 'limit', width: 1920, quality: 'auto' }, { overlay: { resource_type: 'subtitles', type: deliveryType(m), public_id: file.public_id, font_family: font, font_size: 32 } }, { flags: 'layer_apply' }],
+  })
+}

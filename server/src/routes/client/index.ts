@@ -4,6 +4,9 @@ import { env } from '../../config/env.js'
 import { requireClient } from '../../middleware/auth.js'
 import { limit } from '../../middleware/rateLimit.js'
 import { Booking, Client, ClientProject, Deliverable, getSettings, Invoice, Media, Message, ReviewComment } from '../../models/index.js'
+import { generate } from '../../services/ai/client.js'
+import { cleanUserText } from '../../services/ai/guard.js'
+import { clarifyPrompt } from '../../services/ai/prompts/clarify.js'
 import { defaultStatus, downloadGate, finalFileUrl, withPlayback } from '../../services/delivery.js'
 import { notifyOwner } from '../../services/mail/index.js'
 import { playbackUrl, signUpload } from '../../services/media/index.js'
@@ -36,7 +39,7 @@ const projectCard = (p: any) => ({
 })
 const versionCard = (d: any) => ({
   _id: d._id, version: d.version, label: d.label, status: d.status, posterUrl: d.posterUrl, durationSeconds: d.durationSeconds, notesFromTeam: d.notesFromTeam, changeSummary: d.changeSummary?.text,
-  approvedAt: d.approvedAt, createdAt: d.createdAt, subtitles: (d.subtitles ?? []).filter((s: any) => s.srt).map((s: any) => s.lang),
+  approvedAt: d.approvedAt, createdAt: d.createdAt, subtitles: (d.subtitles ?? []).filter((s: any) => s.srt).map((s: any) => s.lang), burnedIn: (d.subtitles ?? []).filter((s: any) => s.burnedInUrl).map((s: any) => s.lang),
 })
 const comment = (c: any) => ({ _id: c._id, authorType: c.authorType, authorName: c.authorName, timecodeSeconds: c.timecodeSeconds, timecodeDisplay: c.timecodeDisplay, body: c.body, annotation: c.annotation, status: c.status, replies: c.replies, createdAt: c.createdAt })
 
@@ -137,11 +140,12 @@ clientRouter.post('/deliverables/:id/request-changes', wrap(async (req, res) => 
   ok(res, { status: 'changes-requested', revisionsUsed: used })
 }))
 clientRouter.get('/deliverables/:id/download', wrap(async (req, res) => {
-  const { variant } = z.object({ variant: z.enum(['original', '4k', '1080', 'vertical']).default('original') }).parse(req.query)
+  const { variant } = z.object({ variant: z.enum(['original', '4k', '1080', 'vertical', 'burned-en', 'burned-ur']).default('original') }).parse(req.query)
   const { deliverable, project } = await ownDeliverable(req, req.params.id)
   const gate = await downloadGate(deliverable, project)
   if (!gate.allowed) throw new AppError(403, 'DOWNLOAD_LOCKED', gate.reason!)
-  const url = await finalFileUrl(deliverable._id, variant === 'original' ? undefined : variant)
+  const burned = variant.startsWith('burned-') ? (deliverable.subtitles.find((s) => variant.endsWith(s.lang!))?.burnedInUrl ?? undefined) : null
+  const url = burned !== null ? burned : await finalFileUrl(deliverable._id, variant === 'original' ? undefined : variant)
   if (!url) throw notFound('File')
   ok(res, { url })
 }))
@@ -169,6 +173,15 @@ async function ownComment(req: Req) {
   await openForComments(req, String(found.deliverableId))
   return found
 }
+/** Offers concrete wordings for a vague note. Empty when AI is off, and the note is then saved as written. */
+clientRouter.post('/comments/clarify', limit(10, 40), wrap(async (req, res) => {
+  const input = z.object({ deliverableId: id, body: required(2000, 'Comment'), timecodeSeconds: z.number().min(0) }).parse(req.body)
+  await ownDeliverable(req, input.deliverableId)
+  const words = input.body.trim().split(/\s+/).length
+  const user = words > 14 ? '' : cleanUserText(input.body, 300)
+  const result = user ? await generate(clarifyPrompt, { user, extra: `The comment is at ${Math.round(input.timecodeSeconds)} seconds.`, allowUserAmounts: true, verbatim: true, cache: true }) : null
+  ok(res, { options: result?.isVague && result.options.length > 1 ? result.options : [] })
+}))
 clientRouter.post('/comments', limit(10, 120), wrap(async (req, res) => {
   const input = z.object({ deliverableId: id, timecodeSeconds: z.number().min(0).max(86_400), body: required(2000, 'Comment'), annotation: annotation.optional() }).parse(req.body)
   const { deliverable, project } = await openForComments(req, input.deliverableId)
