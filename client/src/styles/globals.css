@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+:root {
+  --ink: #07080a;
+  --panel: #0e1013;
+  --line: #1c2026;
+  --paper: #edeae3;
+  --muted: #7c838c;
+  --safelight: #ff3b00;
+  --scope: #26e0b4;
+  --warn: #ffb300;
+  --bad: #ff4d5e;
+  --hud-h: 48px;
+  --timeline-h: 64px;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-muted: var(--muted);
+  --color-safelight: var(--safelight);
+  --color-scope: var(--scope);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --font-sans: 'Archivo', 'Arial Narrow', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+
+@layer base {
+  html { background: var(--ink); color-scheme: dark; scrollbar-color: var(--line) var(--ink); }
+  body { background: var(--ink); color: var(--paper); font-family: var(--font-sans); line-height: 24px; -webkit-font-smoothing: antialiased; }
+  button, a, summary, select, [role='button'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--safelight); outline-offset: 3px; }
+  [tabindex='-1']:focus-visible { outline: none; }
+  ::selection { background: var(--paper); color: var(--ink); }
+  p { text-wrap: pretty; }
+}
+
+/* Clip titles: tight, condensed, uppercase grotesk */
+@utility display {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Every piece of metadata */
+@utility meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── decorative layers ─────────────────────────────────── */
+.hairline-grid {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.04;
+  background:
+    linear-gradient(to right, var(--paper) 1px, transparent 1px) 0 0 / 96px 96px,
+    linear-gradient(to bottom, var(--paper) 1px, transparent 1px) 0 0 / 96px 96px;
+}
+.baseline-grid {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.25;
+  background: linear-gradient(to bottom, var(--scope) 1px, transparent 1px) 0 0 / 100% 8px;
+}
+.grain {
+  position: fixed; inset: -128px; z-index: 60; pointer-events: none; opacity: 0.03;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.8s steps(1) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); } 17% { transform: translate(-64px, 40px); } 33% { transform: translate(48px, -72px); }
+  50% { transform: translate(-32px, -56px); } 67% { transform: translate(80px, 24px); } 83% { transform: translate(-88px, 64px); }
+}
+@keyframes rec { 50% { opacity: 0.15; } }
+.rec-dot { animation: rec 1.2s steps(1) infinite; }
+
+/* MEDIA OFFLINE: what an editor shows when a clip has no footage */
+.hatch { background: repeating-linear-gradient(135deg, var(--panel) 0 12px, #121519 12px 24px); }
+
+/* ── playhead cursor ───────────────────────────────────── */
+html.has-playhead-cursor, html.has-playhead-cursor *:not(input, textarea, select) { cursor: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition-property: opacity !important;
+  }
+}
