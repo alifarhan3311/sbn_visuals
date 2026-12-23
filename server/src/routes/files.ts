@@ -13,7 +13,8 @@ export const filesRouter = Router()
 const NAME = /^sbn_(public|private)_[\w-]{16}\.[a-z0-9]{2,5}$/
 
 const upload = multer({
-  storage: multer.diskStorage({ destination: UPLOAD_DIR, filename: (req, _file, cb) => cb(null, `${req.params.name}.part`) }),
+  // As plain text, multer would create the folder on start, which a read-only server refuses.
+  storage: multer.diskStorage({ destination: (_req, _file, cb) => cb(null, UPLOAD_DIR), filename: (req, _file, cb) => cb(null, `${req.params.name}.part`) }),
   limits: { fileSize: MAX_BYTES.video, files: 1 },
 })
 

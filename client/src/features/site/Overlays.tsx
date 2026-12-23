@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { CloseButton, Dialog } from '@/components/ui/Dialog'
 import { useCopy } from '@/hooks/useCopy'
@@ -16,13 +16,21 @@ const Concierge = lazy(() => import('@/features/ai/Concierge'))
 export function Shortcuts() {
   const [open, setOpen] = useState(false)
   const [hint, setHint] = useState(() => !storage.get('sbn:hint'))
+  const [pastHero, setPastHero] = useState(false)
+  // On a short window the hint would sit on top of the hero buttons, so it waits for the first scroll.
+  useEffect(() => {
+    if (!hint) return
+    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.6)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [hint])
   const reduced = useReducedMotion()
   const finePointer = useFinePointer()
   useKeyboardShortcuts({ reduced, onHelp: () => setOpen(true) })
   const dismiss = () => { storage.set('sbn:hint', '1'); setHint(false) }
   return (
     <>
-      {hint && finePointer && (
+      {hint && pastHero && finePointer && (
         <div className="meta fixed bottom-[calc(var(--timeline-h)+16px)] left-6 z-40 flex items-center border border-line bg-panel pl-3">
           <button type="button" onClick={() => { setOpen(true); dismiss() }} className="h-10">J K L work here. Press ? for keys</button>
           <button type="button" aria-label="Dismiss hint" onClick={dismiss} className="size-10 text-muted hover:text-paper">✕</button>

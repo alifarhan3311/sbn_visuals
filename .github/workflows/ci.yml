@@ -25,3 +25,11 @@ jobs:
         env:
           TEST_MONGODB_URI: mongodb://localhost:27017/sbn_test
       - run: npm run build
+      - name: The Docker image starts and serves the site
+        run: |
+          docker build -t sbn .
+          docker run -d --name sbn --network host -e PORT=5050 -e CLIENT_URL=http://localhost:5050 \
+            -e MONGODB_URI=mongodb://localhost:27017/sbn_image \
+            -e JWT_ACCESS_SECRET=$(openssl rand -hex 32) -e JWT_REFRESH_SECRET=$(openssl rand -hex 32) sbn
+          curl --retry 15 --retry-delay 2 --retry-all-errors -fsS http://localhost:5050/api/health || { docker logs sbn; exit 1; }
+          curl -fsS http://localhost:5050/ | grep -q 'id="root"'
