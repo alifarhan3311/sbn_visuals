@@ -1,18 +1,18 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { buttonClass } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/icons'
-import { Section } from '@/components/ui/Section'
+import { PauseButton } from '@/components/ui/PauseButton'
+import { GUTTER, Section, WIDE } from '@/components/ui/Section'
 import { MediaOffline, Thumb } from '@/components/work/Frame'
-import { useReducedMotion } from '@/hooks/useMediaQuery'
 import { useProjects } from '@/hooks/useSite'
 import { readIntent, useIntent } from '@/lib/intent'
 import { TYPE_LABEL } from '@/lib/labels'
-import { usePlayback } from '@/lib/playback'
 import { useShortlist } from '@/lib/shortlist'
 import type { Project, ProjectType } from '@/types/api'
 
 const RATIO_CLASS = { '16:9': 'aspect-video', '9:16': 'aspect-[9/16]' }
-export const pill = 'min-h-11 shrink-0 rounded-full border border-line px-5 text-base font-semibold whitespace-nowrap hover:border-paper aria-pressed:border-paper aria-pressed:bg-paper aria-pressed:text-ink'
+export const pill = 'link bracket min-h-11 shrink-0 whitespace-nowrap'
 export const isReel = (p: Project) => p.type === 'vertical' || (p.aspectRatios.length > 0 && p.aspectRatios.every((r) => r === '9:16'))
 export const typeLine = (p: Project) => `${TYPE_LABEL[p.type]}${p.isPlaceholder ? ' · Demo' : ''}`
 
@@ -21,7 +21,7 @@ export function StarButton({ project, className = '' }: { project: Project; clas
   const on = ids.includes(project._id)
   return (
     <button type="button" aria-pressed={on} aria-label={`${on ? 'Remove' : 'Save'} ${project.title}${on ? ' from your moodboard' : ' to your moodboard'}`} onClick={() => toggle(project._id)}
-      className={`grid size-12 place-items-center rounded-full bg-night/70 text-snow hover:bg-night aria-pressed:text-pink ${className}`}>
+      className={`grid size-12 place-items-center bg-night/70 text-snow hover:bg-night aria-pressed:text-safelight ${className}`}>
       <Icon name="heart" />
     </button>
   )
@@ -32,9 +32,8 @@ export function ProjectCard({ project, ratio, note }: { project: Project; ratio:
   return (
     <article className="relative">
       <Link onClick={() => suggest(readIntent(project.type))} to={`/work/${project.slug}`} preventScrollReset className="block">
-        <Thumb media={project.cover ?? project.reel} className={`${RATIO_CLASS[ratio]} rounded-3xl`} />
-        <h3 className="mt-3 text-xl leading-7 font-bold">{project.title}</h3>
-        <p className="text-base text-muted">{typeLine(project)}</p>
+        <Thumb media={project.reel ?? project.cover} auto className={`ticks ${RATIO_CLASS[ratio]}`} />
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6"><h3 className="display text-3xl">{project.title}</h3><p className="bracket text-sm text-muted">{typeLine(project)}</p></div>
         {note && <p className="mt-2 text-base leading-6 text-scope">{note}</p>}
       </Link>
       <StarButton project={project} className="absolute top-3 right-3" />
@@ -42,70 +41,111 @@ export function ProjectCard({ project, ratio, note }: { project: Project; ratio:
   )
 }
 
-/** Columns out of 12: one wide, then pairs that swap sides. The end never leaves a hole or two wide ones in a row. */
-const spans = (n: number) => Array.from({ length: n }, (_, i) => {
-  const place = i % 5
-  if (n % 5 === 2 && i >= n - 2) return place === 0 ? 7 : 5
-  if (place === 0 || (i === n - 1 && (place === 1 || place === 3))) return 12
-  return place === 1 || place === 4 ? 7 : 5
-})
-const WIDTH: Record<number, string> = { 12: 'md:col-span-12 md:h-[min(46vw,760px)]', 7: 'md:col-span-7 md:h-[min(36vw,600px)]', 5: 'md:col-span-5 md:h-[min(36vw,600px)]' }
+const seeIt = (p: Project) => (p.reel?.resourceType === 'video' ? 'Watch the film' : 'See the photos')
+const open = (p: Project) => ({ to: `/work/${p.slug}`, preventScrollReset: true, onClick: () => useIntent.getState().suggest(readIntent(p.type)) })
 
-function Tile({ project, span }: { project: Project; span: number }) {
-  const suggest = useIntent((s) => s.suggest)
+/** One film fills the screen, seen through a viewfinder. The next one slides over it. */
+function Scene({ project: p }: { project: Project }) {
+  const label = useRef<HTMLSpanElement>(null)
+  const media = p.reel ?? p.cover
+  const back = media?.resourceType === 'video' ? media.posterUrl : media?.url
+  const follow = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || !label.current) return
+    const box = e.currentTarget.getBoundingClientRect()
+    label.current.style.translate = `${e.clientX - box.left - box.width / 2}px ${e.clientY - box.top - box.height / 2}px`
+  }
   return (
-    <li className={`group relative h-[118vw] max-h-[78svh] md:max-h-none ${WIDTH[span]}`}>
-      <Link to={`/work/${project.slug}`} preventScrollReset onClick={() => suggest(readIntent(project.type))} className="block h-full rounded-[28px]">
-        <Thumb media={project.reel ?? project.cover} auto className="h-full rounded-[28px]">
-          <div aria-hidden className="absolute inset-0 bg-linear-to-t from-night/85 via-transparent to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-7">
-            <div>
-              <h3 className={`display ${span === 12 ? 'text-[clamp(2rem,5vw,4.500rem)]' : 'text-[clamp(1.750rem,3vw,2.750rem)]'}`}>{project.title}</h3>
-              <p className="mt-2 text-base">{typeLine(project)}</p>
-            </div>
-            <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-snow text-night transition group-hover:scale-115 group-hover:bg-pink"><Icon name="play" className="size-6" /></span>
-          </div>
-        </Thumb>
+    <li className="sticky top-0 h-svh min-h-[440px] overflow-hidden bg-ink" onPointerMove={follow}>
+      {back && <img src={back} alt="" loading="lazy" className="absolute inset-0 size-full scale-105 object-cover opacity-30 blur-[6px] max-md:hidden" />}
+      <Link {...open(p)} className="group absolute inset-0 grid items-center md:grid-cols-[1fr_min(52vw,104svh)_1fr] md:gap-[3vw] md:px-8">
+        <h3 className="display z-1 text-[clamp(2.25rem,3.4vw,4rem)] max-md:absolute max-md:inset-x-4 max-md:bottom-36 max-md:text-6xl md:text-right">{p.title}</h3>
+        <Thumb media={media} auto className="ticks h-full md:aspect-video md:h-auto"><div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/85 to-transparent to-50% md:hidden" /></Thumb>
+        <p className="display z-1 text-[clamp(1.5rem,2.2vw,2.5rem)] max-md:absolute max-md:inset-x-4 max-md:top-24">{typeLine(p)}</p>
+        <span className="pointer-events-none absolute inset-x-4 bottom-20 md:inset-0 md:grid md:place-items-center">
+          <span ref={label} className={buttonClass('primary', 'max-md:w-full md:translate-y-[38svh]')}>{seeIt(p)}</span>
+        </span>
       </Link>
-      <StarButton project={project} className="absolute top-4 right-4" />
+      <StarButton project={p} className="absolute right-4 bottom-36 md:top-24 md:right-8 md:bottom-auto" />
     </li>
   )
 }
 
+/** A film with its photos beside it. Picking a photo puts it in the frame. */
+function Row({ project: p, number }: { project: Project; number: number }) {
+  const [still, setStill] = useState<number | null>(null)
+  const photos = p.stills.filter((s) => s.url).slice(0, 5)
+  return (
+    <li className="grid gap-x-6 gap-y-4 border-t border-line py-8 md:grid-cols-[3rem_clamp(4.5rem,7vw,7.5rem)_minmax(0,1fr)] lg:grid-cols-[4rem_clamp(4.5rem,7vw,7.5rem)_minmax(0,1fr)_minmax(14rem,22vw)] lg:py-12">
+      <span aria-hidden className="text-lg text-muted max-md:hidden">[ {String(number).padStart(2, '0')}</span>
+      <ul aria-label={`Photos from ${p.title}`} className="flex content-start gap-2 max-md:order-2 md:grid">
+        {photos.map((s, i) => (
+          <li key={s._id} className="max-md:flex-1">
+            <button type="button" aria-pressed={still === i} aria-label={`Show photo ${i + 1}`} onClick={() => setStill(still === i ? null : i)} className="block w-full opacity-70 outline-offset-2 hover:opacity-100 aria-pressed:opacity-100 aria-pressed:outline-1 aria-pressed:outline-paper"><img src={s.url} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" /></button>
+          </li>
+        ))}
+      </ul>
+      <div className="relative">
+        <Link {...open(p)} aria-label={`Watch ${p.title}`} className="block"><Thumb media={still === null ? (p.reel ?? p.cover) : photos[still]} auto className="ticks aspect-video" /></Link>
+        <StarButton project={p} className="absolute top-4 right-4" />
+      </div>
+      <div className="flex flex-col items-start gap-4 max-lg:order-3 md:max-lg:col-start-3">
+        <div><h3 className="display text-[clamp(2.25rem,3.2vw,3.5rem)]">{p.title}</h3><p className="bracket mt-1 text-muted">{typeLine(p)}</p></div>
+        {p.summary && <p className="max-w-[46ch] text-muted">{p.summary}</p>}
+        <Link {...open(p)} className={buttonClass('primary', 'lg:mt-auto')}>{seeIt(p)}</Link>
+      </div>
+    </li>
+  )
+}
+
+const SCENES = 3
+const ROWS = 4
+const Grid = ({ items, notes }: { items: Project[]; notes?: Record<string, string> }) => (
+  <div className="grid gap-x-4 gap-y-10 md:grid-cols-2">{items.map((p) => <ProjectCard key={p._id} project={p} ratio="16:9" note={notes?.[p._id]} />)}</div>
+)
+
 export function Work({ search, results }: { search?: ReactNode; results?: { items: Project[]; reasons: Record<string, string> } | null }) {
   const { data, isPending, isError, refetch } = useProjects()
   const [type, setType] = useState<ProjectType | 'all'>('all')
-  const reduced = useReducedMotion()
-  const { paused, toggle } = usePlayback()
   const main = useMemo(() => (data?.items ?? []).filter((p) => !isReel(p)), [data])
   const types = [...new Set(main.map((p) => p.type))]
   const shown = main.filter((p) => type === 'all' || p.type === type)
-  const layout = spans(shown.length)
+  const everything = type === 'all' && !results
 
   return (
-    <Section id="work" title="Our work" aside={search}>
-      {isPending && <p className="h-96 text-muted" role="status">Loading the work…</p>}
-      {isError && <div className="rounded-3xl bg-panel p-6"><p>The work did not load.</p><button type="button" className="mt-2 min-h-11 underline" onClick={() => void refetch()}>Try again</button></div>}
-      {results && (
-        <div className="mb-16" aria-live="polite">
-          {results.items.length
-            ? <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">{results.items.map((p) => <ProjectCard key={p._id} project={p} ratio="16:9" note={results.reasons[p._id]} />)}</div>
-            : <p className="text-lg text-muted">Nothing matches that yet. Try fewer words, or send us the idea and we will reply with references.</p>}
-        </div>
-      )}
-      {data && (
+    <Section
+      id="work" title="Selected films" aside={search}
+      bleed={(
         <>
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <div role="group" aria-label="Filter by type" className="no-bar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-              {(['all', ...types] as const).map((t) => <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={pill}>{t === 'all' ? 'All' : TYPE_LABEL[t]}</button>)}
-            </div>
-            {!reduced && <button type="button" onClick={toggle} className="hidden min-h-11 items-center gap-2 text-base font-semibold text-muted hover:text-paper md:flex"><Icon name={paused ? 'play' : 'pause'} />{paused ? 'Play videos' : 'Pause videos'}</button>}
-          </div>
-          {shown.length === 0
-            ? <MediaOffline className="min-h-48 rounded-3xl" label="New work is on its way" />
-            : <ul className="grid gap-3 md:grid-cols-12 md:gap-4">{shown.map((p, i) => <Tile key={p._id} project={p} span={layout[i]!} />)}</ul>}
+          <div className={`${GUTTER} mb-8`}><div className={WIDE}>
+            {isPending && <p className="h-96 text-muted" role="status">Loading the work…</p>}
+            {isError && <div className="bg-panel p-6"><p>The work did not load.</p><button type="button" className="mt-2 min-h-11 underline" onClick={() => void refetch()}>Try again</button></div>}
+            {results && (
+              <div className="mb-16" aria-live="polite">
+                {results.items.length ? <Grid items={results.items} notes={results.reasons} /> : <p className="text-lg text-muted">Nothing matches that yet. Try fewer words, or send us the idea and we will reply with references.</p>}
+              </div>
+            )}
+            {data && !results && (
+              <div className="flex items-center justify-between gap-4">
+                <div role="group" aria-label="Filter by type" className="no-bar flex gap-6 overflow-x-auto">
+                  {(['all', ...types] as const).map((t) => <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={pill}>{t === 'all' ? 'All' : TYPE_LABEL[t]}</button>)}
+                </div>
+                <PauseButton short />
+              </div>
+            )}
+          </div></div>
+          {everything && shown.length > 0 && <ul className="mb-16 lg:mb-28">{shown.slice(0, SCENES).map((p) => <Scene key={p._id} project={p} />)}</ul>}
         </>
       )}
+    >
+      {data && shown.length === 0 && <MediaOffline className="min-h-48" label="New work is on its way" />}
+      {everything
+        ? (
+          <>
+            <ul>{shown.slice(SCENES, SCENES + ROWS).map((p, i) => <Row key={p._id} project={p} number={SCENES + i + 1} />)}</ul>
+            {shown.length > SCENES + ROWS && <div className="border-t border-line pt-12"><Grid items={shown.slice(SCENES + ROWS)} /></div>}
+          </>
+        )
+        : !results && <Grid items={shown} />}
     </Section>
   )
 }

@@ -19,7 +19,7 @@ export function Assist() {
   if (!data?.aiEnabled) return null
   const done = () => { setTab(null); requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[name="name"]')?.focus()) }
   return (
-    <section aria-label="Help with your idea" className="on-paper mb-4 overflow-hidden rounded-[28px]">
+    <section aria-label="Help with your idea" className="mb-4 border border-line">
       <div role="group" aria-label="Start with" className="grid grid-cols-3 border-b border-line sm:flex">{TABS.map(([key, label]) => <button key={key} type="button" aria-expanded={tab === key} onClick={() => setTab(tab === key ? null : key)} className={`min-h-12 px-2 max-sm:text-sm max-sm:leading-4 sm:px-4 ${tab === key ? 'bg-paper font-semibold text-ink' : 'text-muted hover:text-paper'}`}>{label}</button>)}</div>
       {tab ? <div className="p-4 sm:p-6"><Suspense fallback={<div className="h-48" />}>{tab === 'brief' ? <BriefBuilder onDone={done} /> : tab === 'references' ? <References onDone={done} /> : <Teaser onDone={done} />}</Suspense></div> : <p className="px-4 py-3 text-muted sm:px-6">Or fill in the form yourself, below.</p>}
     </section>

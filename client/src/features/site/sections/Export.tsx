@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { DatePicker } from '@/components/forms/DatePicker'
 import { Field } from '@/components/forms/Field'
 import { Button } from '@/components/ui/Button'
-import { Section } from '@/components/ui/Section'
+import { GUTTER, Section } from '@/components/ui/Section'
 import { useCopy } from '@/hooks/useCopy'
 import { useAvailability, usePackages, useServices, useSettings } from '@/hooks/useSite'
 import { sessionId, source, track } from '@/lib/analytics'
@@ -36,7 +36,7 @@ function Sent({ done }: { done: boolean }) {
   const heading = useRef<HTMLParagraphElement>(null)
   useEffect(() => { if (done) heading.current?.focus() }, [done])
   return (
-    <div className="flex min-h-96 flex-col justify-end rounded-[28px] on-paper p-6 sm:p-10" role="status">
+    <div className="flex min-h-96 flex-col justify-end ticks bg-panel p-8 sm:p-10" role="status">
       <p ref={heading} tabIndex={-1} className="display text-[clamp(2.250rem,5vw,4rem)]">{done ? 'Got it. Talk soon!' : 'Sending…'}</p>
       {done && <p className="mt-4 text-lg">We reply within 24 hours.</p>}
     </div>
@@ -48,9 +48,9 @@ function Direct({ label, value, href, display }: { label: string; value: string;
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 border-t border-line py-4">
       <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="group">
-        <span className="block text-base text-muted">{label}</span><span className="text-lg leading-6 font-semibold break-words group-hover:underline">{display ?? value}</span>
+        <span className="block text-base text-muted">{label}</span><span className="text-lg leading-6 break-words group-hover:underline">{display ?? value}</span>
       </a>
-      <button type="button" onClick={() => void copy(value)} aria-label={`Copy ${label.toLowerCase()}`} className="min-h-11 rounded-full border border-paper px-4 text-base hover:bg-paper hover:text-ink">{copied ? 'Copied' : 'Copy'}</button>
+      <button type="button" onClick={() => void copy(value)} aria-label={`Copy ${label.toLowerCase()}`} className="min-h-11 border border-line px-4 text-sm hover:bg-paper hover:text-ink">{copied ? 'Copied' : 'Copy'}</button>
       <span role="status" className="sr-only">{copied ? `${label} copied` : ''}</span>
     </div>
   )
@@ -91,16 +91,19 @@ export function Export({ children }: { children?: ReactNode }) {
   const pkg = packages?.find((p) => p.tier === tier)
 
   return (
-    <Section id="export" title="Book a shoot" field="on-orange" intro="Tell us what you know and leave the rest. Sadiq reads every one.">
+    <Section
+      id="export" title="Book a shoot" intro="Tell us what you know and leave the rest. Sadiq reads every one."
+      bleed={<div className={`${GUTTER} pt-6 pb-20 text-center lg:pb-28`}><p className="display text-[clamp(1.75rem,3.4vw,3.5rem)]">You have a date.</p><p className="display text-[clamp(5rem,15vw,17rem)] leading-[0.85]">Let’s film it.</p></div>}
+    >
       <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16">
         <div>
           {children}
           {send.isPending || send.isSuccess ? <Sent done={send.isSuccess} /> : (
-            <form noValidate onSubmit={(e) => void submit(e)} className="on-paper rounded-[28px] p-5 sm:p-8">
+            <form noValidate onSubmit={(e) => void submit(e)} className="border border-line p-5 sm:p-8">
               {(pkg || brief) && (
                 <div className="mb-6 flex flex-wrap gap-2">
-                  {pkg && <button type="button" onClick={() => setTier(undefined)} className="min-h-11 rounded-full on-pink px-4 font-semibold" aria-label={`Remove ${pkg.name} package`}>{pkg.name} package ✕</button>}
-                  {brief && <button type="button" onClick={() => setBrief(undefined)} className="min-h-11 rounded-full on-pink px-4 font-semibold" aria-label="Remove brief">Brief attached ✕</button>}
+                  {pkg && <button type="button" onClick={() => setTier(undefined)} className="bracket min-h-11 text-safelight" aria-label={`Remove ${pkg.name} package`}>{pkg.name} package ✕</button>}
+                  {brief && <button type="button" onClick={() => setBrief(undefined)} className="bracket min-h-11 text-safelight" aria-label="Remove brief">Brief attached ✕</button>}
                 </div>
               )}
               <div className="grid gap-6 sm:grid-cols-2">
@@ -120,14 +123,14 @@ export function Export({ children }: { children?: ReactNode }) {
               <div aria-hidden className="absolute -left-[9999px]"><label>Website<input tabIndex={-1} autoComplete="off" {...register('website')} /></label></div>
               {picked && <AddOns serviceSlug={picked} tier={tier} locationCount={Number(locations) || 1} brief={brief} notes={watch('message')} chosen={addOns} onChange={setAddOns} onUpgrade={setTier} />}
               {send.isError && (
-                <p role="alert" className="mt-6 rounded-2xl border border-bad/60 p-4">{(send.error as ApiError).message} You can also <a className="underline" href={mailto}>email us directly</a>.</p>
+                <p role="alert" className="mt-6 border border-bad/60 p-4">{(send.error as ApiError).message} You can also <a className="underline" href={mailto}>email us directly</a>.</p>
               )}
-              <Button type="submit" variant="primary" className="mt-6 min-h-14 w-full text-base">Send</Button>
+              <Button type="submit" variant="primary" className="mt-6 min-h-14 w-full">Send</Button>
             </form>
           )}
         </div>
         <div>
-          <h3 className="text-2xl font-bold">Or reach us directly</h3>
+          <h3 className="display text-4xl">Or reach us directly</h3>
           {settings && (
             <div className="mt-6 border-b border-line">
               <Direct label="Phone" value={settings.phone} href={`tel:+${settings.whatsapp}`} />

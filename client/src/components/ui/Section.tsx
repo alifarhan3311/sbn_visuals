@@ -1,24 +1,25 @@
 import type { ReactNode } from 'react'
 import { Lines } from './Reveal'
 
-export const GUTTER = 'px-4 sm:px-6 lg:px-10'
+export const GUTTER = 'px-4 sm:px-6 lg:px-8'
+export const WIDE = 'mx-auto max-w-[1720px]'
 
-/** One section of the page. `field` is the colour it sits on. */
-export function Section({ id, title, intro, aside, field = '', children }: {
-  id: string; title: string; intro?: ReactNode; aside?: ReactNode; field?: '' | 'on-paper' | 'on-pink' | 'on-orange'; children: ReactNode
-}) {
+/** One part of the page: a dashed rule, its number, its name. `bleed` runs edge to edge under the header. */
+export function Section({ id, title, intro, aside, bleed, children }: { id: string; title: string; intro?: ReactNode; aside?: ReactNode; bleed?: ReactNode; children?: ReactNode }) {
   return (
-    <section id={id} data-clip tabIndex={-1} aria-labelledby={`${id}-title`} className={`${field} ${GUTTER} py-20 lg:py-28`}>
-      <div className="mx-auto max-w-[1520px]">
-        <header className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 lg:mb-12">
+    <section id={id} data-clip tabIndex={-1} aria-labelledby={`${id}-title`} className="pt-16 pb-12 lg:pb-20">
+      <div className={GUTTER}>
+        <header className={`${WIDE} mb-10 grid gap-x-6 gap-y-6 border-t border-dashed border-line pt-8 lg:mb-16 lg:grid-cols-[auto_1fr_auto]`}>
+          <span aria-hidden className="part text-lg text-muted lg:pt-2" />
           <div>
-            <div id={`${id}-title`}><Lines lines={[title]} className="text-[clamp(2.5rem,7vw,6rem)]" /></div>
-            {intro && <p className="mt-4 max-w-[48ch] text-lg leading-7 text-muted">{intro}</p>}
+            <div id={`${id}-title`}><Lines lines={[title]} className="text-[clamp(3.5rem,8.5vw,9rem)]" /></div>
+            {intro && <p className="mt-2 max-w-[52ch] text-muted">{intro}</p>}
           </div>
-          {aside}
+          {aside && <div className="self-end">{aside}</div>}
         </header>
-        {children}
       </div>
+      {bleed}
+      {children && <div className={GUTTER}><div className={WIDE}>{children}</div></div>}
     </section>
   )
 }

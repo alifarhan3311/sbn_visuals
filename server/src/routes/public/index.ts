@@ -21,7 +21,7 @@ publicRouter.use(limit(1, 240))
 const cache = (seconds: number) => `public, max-age=${seconds}, stale-while-revalidate=${seconds * 10}`
 const MEDIA = 'url posterUrl resourceType format width height duration alt caption variants'
 const CARD = '-clientId -stats -deletedAt -updatedAt'
-const cards = (filter: object) => Project.find({ ...filter, status: 'published' }).select(CARD).populate('cover reel', MEDIA)
+const cards = (filter: object) => Project.find({ ...filter, status: 'published' }).select(CARD).populate('cover reel stills', MEDIA)
 
 publicRouter.get('/settings', wrap(async (_req, res) => {
   const s = (await getSettings().then((doc) => doc.populate(SETTINGS_MEDIA.join(' '), MEDIA))).toObject({ flattenMaps: true }) as any

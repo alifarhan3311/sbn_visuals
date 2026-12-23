@@ -12,8 +12,6 @@ import type { Project } from '@/types/api'
 import { useExport } from '../exportStore'
 import { isReel, StarButton, typeLine } from './Work'
 
-const TILT = ['md:-rotate-2', 'md:rotate-1', 'md:-rotate-1', 'md:rotate-2']
-
 export function Reels() {
   const { data } = useProjects()
   const [open, setOpen] = useState<number | null>(null)
@@ -23,16 +21,16 @@ export function Reels() {
   const slide = (by: number) => row.current?.scrollBy({ left: by * row.current.clientWidth * 0.8, behavior: 'smooth' })
   return (
     <Section
-      id="reels" title="Reels" field="on-pink" intro="Shot tall, for your phone. Tap one to watch it full screen."
-      aside={reels.length > 4 && <div className="hidden gap-2 md:flex"><button type="button" aria-label="Earlier reels" onClick={() => slide(-1)} className="grid size-12 place-items-center rounded-full bg-paper text-ink"><Icon name="left" /></button><button type="button" aria-label="More reels" onClick={() => slide(1)} className="grid size-12 place-items-center rounded-full bg-paper text-ink"><Icon name="right" /></button></div>}
+      id="reels" title="Reels" intro="Shot tall, for your phone. Tap one to watch it full screen."
+      aside={reels.length > 4 && <div className="hidden gap-2 md:flex"><button type="button" aria-label="Earlier reels" onClick={() => slide(-1)} className="grid size-12 place-items-center border border-line hover:bg-paper hover:text-ink"><Icon name="left" /></button><button type="button" aria-label="More reels" onClick={() => slide(1)} className="grid size-12 place-items-center border border-line hover:bg-paper hover:text-ink"><Icon name="right" /></button></div>}
     >
-      <ul ref={row} className="no-bar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-4 sm:-mx-6 sm:px-6 md:gap-6 lg:-mx-10 lg:px-10">
+      <ul ref={row} className="no-bar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:-mx-6 sm:px-6 md:mx-0 md:justify-[safe_center] md:gap-4 md:px-0">
         {reels.map((p, i) => (
-          <li key={p._id} className={`w-[68vw] max-w-[380px] shrink-0 snap-center transition-transform hover:rotate-0 md:w-auto md:max-w-[440px] md:min-w-[260px] md:flex-1 md:snap-start ${TILT[i % TILT.length]}`}>
-            <button type="button" onClick={() => setOpen(i)} className="block w-full rounded-[28px] text-left">
-              <Thumb media={p.reel ?? p.cover} auto className="aspect-[9/16] rounded-[28px]">
+          <li key={p._id} className="w-[76vw] max-w-[380px] shrink-0 snap-center md:w-auto md:max-w-[460px] md:min-w-[260px] md:flex-1 md:snap-start">
+            <button type="button" onClick={() => setOpen(i)} className="block w-full text-left">
+              <Thumb media={p.reel ?? p.cover} auto className="ticks aspect-[9/16]">
                 <div aria-hidden className="absolute inset-0 bg-linear-to-t from-night/80 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-5 text-snow"><p className="text-2xl leading-7 font-bold"><span className="sr-only">Watch </span>{p.title}</p><p className="mt-1 text-base">{typeLine(p)}</p></div>
+                <div className="absolute inset-x-0 bottom-0 p-6 text-snow"><p className="display text-5xl"><span className="sr-only">Watch </span>{p.title}</p><p className="mt-1">{typeLine(p)}</p></div>
               </Thumb>
             </button>
           </li>
@@ -50,7 +48,7 @@ function ReelViewer({ reels, start, onClose }: { reels: Project[]; start: number
   const reduced = useReducedMotion()
   useEffect(() => { list.current?.children[start]?.scrollIntoView({ behavior: 'instant' }) }, [start])
   const step = (by: number) => list.current?.scrollBy({ top: by * list.current.clientHeight, behavior: reduced ? 'instant' : 'smooth' })
-  const round = 'grid size-12 place-items-center rounded-full bg-night/70 text-snow hover:bg-night md:bg-snow/20 md:hover:bg-snow/35'
+  const round = 'grid size-12 place-items-center bg-night/70 text-snow hover:bg-night md:bg-snow/20 md:hover:bg-snow/35'
   return (
     <Dialog label="Reels" onClose={onClose} className="full site h-dvh w-screen !overflow-hidden">
       <ul ref={list} onKeyDown={(e) => { const by = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (by) { e.preventDefault(); step(by) } }} className="no-bar h-full snap-y snap-mandatory overflow-y-auto overscroll-contain">
@@ -81,17 +79,17 @@ function Slide({ project: p, muted, onClose }: { project: Project; muted: boolea
   const book = () => { useExport.getState().setService('vertical-content'); onClose(); setTimeout(() => goToClip('export'), 60) }
   return (
     <li ref={box} className="relative grid h-dvh snap-start place-items-center">
-      <div className="relative h-full max-w-full overflow-hidden sm:my-6 sm:h-[calc(100dvh-48px)] sm:rounded-[28px]" style={{ aspectRatio: '9 / 16' }}>
+      <div className="relative h-full max-w-full overflow-hidden sm:my-6 sm:h-[calc(100dvh-48px)] " style={{ aspectRatio: '9 / 16' }}>
         {isVideo
           ? <video ref={video} muted={muted} loop playsInline preload={on ? 'auto' : 'metadata'} poster={media.posterUrl} aria-label={p.title} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} className="size-full object-cover">{videoSources(media)}</video>
           : <img src={media.url} alt={media.alt ?? ''} className="size-full object-cover" />}
         {isVideo && (
           <button type="button" aria-label={playing ? `Pause ${p.title}` : `Play ${p.title}`} onClick={() => void (playing ? video.current?.pause() : video.current?.play().catch(() => {}))} className="absolute inset-0 grid place-items-center">
-            {!playing && <span className="grid size-20 place-items-center rounded-full bg-snow text-night"><Icon name="play" className="size-9" /></span>}
+            {!playing && <span className="grid size-20 place-items-center bg-snow text-night"><Icon name="play" className="size-9" /></span>}
           </button>
         )}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-night/90 to-transparent p-5 pt-24 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-          <h2 className="text-2xl leading-7 font-bold">{p.title}</h2><p className="mt-1 text-base">{typeLine(p)}</p>
+          <h2 className="display text-5xl">{p.title}</h2><p className="mt-1 text-base">{typeLine(p)}</p>
           <div className="mt-4 flex items-center gap-2"><Button variant="primary" onClick={book}>I want one</Button><Link to={`/work/${p.slug}`} preventScrollReset onClick={onClose} className={buttonClass('solid')}>Details</Link><StarButton project={p} /></div>
         </div>
       </div>

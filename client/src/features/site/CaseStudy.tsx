@@ -33,8 +33,8 @@ export function CaseStudy() {
   }, [p])
 
   return (
-    <Dialog label={p?.title ?? 'Case study'} onClose={close} className="full h-dvh w-screen">
-      <div ref={top} className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-panel pl-4 sm:pl-6">
+    <Dialog label={p?.title ?? 'Case study'} onClose={close} className="full h-dvh w-screen !bg-ink">
+      <div ref={top} className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-ink pl-4 sm:pl-6">
         <p className="meta truncate text-muted">{p ? `${TYPE_LABEL[p.type]} · ${p.year ?? ''}${p.isPlaceholder ? ' · Demo' : ''}` : 'Project'}</p>
         <div className="flex items-center">{p && <StarButton project={p} />}<CloseButton onClose={close} /></div>
       </div>
@@ -59,10 +59,10 @@ export function CaseStudy() {
             } : undefined}
           />
           <Player media={p.reel ?? p.cover} title={p.title} autoPlay className="h-[76dvh]" />
-          <div className={`mx-auto grid max-w-[1520px] gap-10 py-12 lg:grid-cols-[2fr_1fr] lg:gap-16 lg:py-16 ${GUTTER}`}>
+          <div className={`mx-auto grid max-w-[1720px] gap-10 py-12 lg:grid-cols-[2fr_1fr] lg:gap-16 lg:py-24 ${GUTTER}`}>
             <div>
-              <h2 className="display text-[clamp(2.250rem,6vw,5rem)]">{p.title}</h2>
-              {p.summary && <p className="mt-5 max-w-[54ch] text-xl leading-8">{p.summary}</p>}
+              <h2 className="display text-[clamp(4rem,11vw,12rem)]">{p.title}</h2>
+              {p.summary && <p className="mt-5 max-w-[54ch] text-lg">{p.summary}</p>}
               {p.brief && <p className="mt-4 max-w-[62ch] text-muted">{p.brief}</p>}
               <ButtonLink href="/#export" onClick={(e) => { e.preventDefault(); close(); setTimeout(() => goToClip('export'), 60) }} variant="primary" className="mt-8">Book one like this</ButtonLink>
             </div>
@@ -73,16 +73,16 @@ export function CaseStudy() {
             </dl>
           </div>
           {p.stills.length > 0 && (
-            <ul aria-label="Photos" className={`mx-auto max-w-[1520px] columns-1 gap-4 pb-12 sm:columns-2 ${p.stills.length > 2 && p.stills.length !== 4 ? 'lg:columns-3' : ''} ${GUTTER}`}>
-              {p.stills.map((s) => <li key={s._id} className="mb-4 break-inside-avoid"><img src={s.url} alt={s.alt ?? ''} width={s.width} height={s.height} loading="lazy" className="h-auto w-full rounded-3xl" /></li>)}
+            <ul aria-label="Photos" className={`mx-auto max-w-[1720px] columns-1 gap-4 pb-12 sm:columns-2 ${p.stills.length > 2 && p.stills.length !== 4 ? 'lg:columns-3' : ''} ${GUTTER}`}>
+              {p.stills.map((s) => <li key={s._id} className="mb-4 break-inside-avoid"><img src={s.url} alt={s.alt ?? ''} width={s.width} height={s.height} loading="lazy" className="h-auto w-full " /></li>)}
             </ul>
           )}
           {p.grade?.before?.url && p.grade.after?.url && (
-            <div className={`mx-auto max-w-[1520px] pb-16 ${GUTTER}`}><h3 className="display mb-6 text-[clamp(1.750rem,4vw,3rem)]">Before and after colour</h3><GradeSlider before={p.grade.before} after={p.grade.after} /></div>
+            <div className={`mx-auto max-w-[1720px] pb-16 ${GUTTER}`}><h3 className="display mb-6 text-[clamp(2.5rem,5vw,5rem)]">Before and after colour</h3><GradeSlider before={p.grade.before} after={p.grade.after} /></div>
           )}
           {more.length > 0 && (
-            <div className="on-pink py-16"><div className={`mx-auto max-w-[1520px] ${GUTTER}`}>
-              <h3 className="display mb-6 text-[clamp(1.750rem,4vw,3rem)]">Watch next</h3>
+            <div className="border-t border-dashed border-line py-16"><div className={`mx-auto max-w-[1720px] ${GUTTER}`}>
+              <h3 className="display mb-6 text-[clamp(2.5rem,5vw,5rem)]">Watch next</h3>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{more.map((m, i) => <div key={m._id} className={i === 2 ? 'max-lg:hidden' : ''}><ProjectCard project={m} ratio="16:9" /></div>)}</div>
             </div></div>
           )}
