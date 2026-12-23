@@ -104,7 +104,7 @@ Visitors only see the Vercel address. Vercel passes `/api` on to Render, so sign
 
 3. Deploy. If Vercel gave you a different address, correct `CLIENT_URL` on Render and `VITE_SITE_URL` on Vercel, then redeploy both. Until they match, forms and sign-in are refused.
 
-**3. First owner.** Run `npm run create-owner -- you@example.com "Your Name"` on your own computer, with the same `MONGODB_URI` in `.env`.
+**3. First owner.** On Render, add `SETUP_CODE` (your own secret, 12 characters or more) and redeploy. Open `/admin` on the site, enter the code and choose your email and password. It closes by itself once an owner exists; you can then delete the variable. Or run `npm run create-owner -- you@example.com "Your Name"` on your own computer, with the same `MONGODB_URI` in `.env`.
 
 To try both panels, run `npm run accounts -- you@example.com "Your Name"` instead. It adds the owner, a demo client with one film to review, and prints the password and the client's sign-in link in your terminal only. An owner who already exists keeps their password; `create-owner` sets a new one.
 

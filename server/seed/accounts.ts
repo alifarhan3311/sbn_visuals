@@ -5,8 +5,9 @@
  */
 import mongoose from 'mongoose'
 import { env } from '../src/config/env.js'
-import { Client, ClientProject, Deliverable, Media, User } from '../src/models/index.js'
+import { Client, User } from '../src/models/index.js'
 import { createMagicLink } from '../src/routes/auth.js'
+import { addDemoClient } from '../src/services/demoClient.js'
 import { hashPassword, randomToken } from '../src/utils/crypto.js'
 
 const [address, name = 'Owner', site = 'https://sbn-visuals.vercel.app'] = process.argv.slice(2)
@@ -20,22 +21,7 @@ const existing = await User.findOne({ email })
 const password = randomToken(12)
 if (!existing) await User.create({ name, email, role: 'owner', passwordHash: await hashPassword(password) })
 
-const client = await Client.findOneAndUpdate(
-  { email: 'demo-client@example.com' },
-  { $set: { portalEnabled: true }, $setOnInsert: { name: 'Demo Client', company: 'Demo entry', notes: 'Made by npm run accounts. Archive it before launch.' } },
-  { upsert: true, returnDocument: 'after' },
-)
-let project = await ClientProject.findOne({ clientId: client._id })
-if (!project) {
-  project = await ClientProject.create({
-    clientId: client._id, title: 'Demo wedding film', description: 'A demo project, to try the client panel.',
-    stage: 'edit', stageHistory: ['pre-pro', 'shoot', 'edit'].map((stage) => ({ stage, by: 'Demo' })),
-  })
-}
-const film = await Media.findOne({ resourceType: 'video', url: /^\/demo\/.*(?<!-v)\.mp4$/ })
-if (film && !(await Deliverable.exists({ clientProjectId: project._id }))) {
-  await Deliverable.create({ clientProjectId: project._id, version: 1, label: 'First cut (demo)', media: film._id, posterUrl: film.posterUrl, durationSeconds: film.duration, notesFromTeam: 'Demo film. Leave a comment on any moment.' })
-}
+const client = await addDemoClient()
 const link = await createMagicLink(client._id, 'invite', site)
 
 console.log(`

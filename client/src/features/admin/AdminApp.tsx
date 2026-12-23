@@ -1,8 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import { Field } from '@/components/forms/Field'
 import { Button } from '@/components/ui/Button'
+import { useCopy } from '@/hooks/useCopy'
 import { api, ApiError } from '@/lib/api'
 import { ResourcePage } from './ResourcePage'
 import * as r from './resources'
@@ -41,7 +42,7 @@ export default function AdminApp() {
   }, [])
   return (
     <>
-      {isPending ? <main className="p-8"><Loading /></main> : error ? <main className="p-8"><p role="alert" className="mb-4">{error.message}</p><Button onClick={() => void refetch()}>Try again</Button></main> : me ? <AdminProvider value={me}><Shell me={me} /></AdminProvider> : <Login />}
+      {isPending ? <main className="p-8"><Loading /></main> : error ? <main className="p-8"><p role="alert" className="mb-4">{error.message}</p><Button onClick={() => void refetch()}>Try again</Button></main> : me ? <AdminProvider value={me}><Shell me={me} /></AdminProvider> : <SignedOut />}
       <Toaster />
     </>
   )
@@ -96,6 +97,48 @@ function Shell({ me }: { me: Me }) {
         </Suspense>
       </main>
     </div>
+  )
+}
+
+/** A new site has no owner yet, so the first visit makes one. */
+function SignedOut() {
+  const setup = useQuery({ queryKey: ['auth', 'setup'], queryFn: () => api.get<{ open: boolean }>('/auth/setup'), staleTime: Infinity, retry: false })
+  if (setup.isPending) return <main className="p-8"><Loading /></main>
+  return setup.data?.open ? <Setup /> : <Login />
+}
+
+function Setup() {
+  const client = useQueryClient()
+  const { copied, copy } = useCopy()
+  const [form, setForm] = useState({ code: '', name: '', email: '', password: '', demoClient: true })
+  const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value })
+  useEffect(() => { document.title = 'Set up | SBN admin' }, [])
+  const create = useMutation({ mutationFn: () => api.post<{ clientLink?: string }>('/auth/setup', form) })
+  const box = 'ticks grid w-full max-w-md gap-4 bg-panel p-8 sm:p-10'
+  const link = create.data?.clientLink
+  return (
+    <main className="grid min-h-dvh place-items-center p-4">
+      {create.isSuccess
+        ? (
+          <div className={box} role="status">
+            <h1 className="display text-4xl">Your account is ready</h1>
+            {link && <><p>The demo client signs in with this link. It works once, within 7 days. Open it in a private window to stay signed in here.</p><input readOnly aria-label="Demo client sign-in link" value={link} onFocus={(e) => e.target.select()} className="min-h-11 w-full border border-line bg-ink px-3 font-mono text-[14px]" /><Button onClick={() => void copy(link)}>{copied ? 'Copied' : 'Copy client link'}</Button></>}
+            <Button variant="primary" onClick={() => client.setQueryData(['auth', 'setup'], { open: false })}>Go to sign in</Button>
+          </div>
+        )
+        : (
+          <form className={box} onSubmit={(e) => { e.preventDefault(); create.mutate() }}>
+            <h1 className="display text-4xl">Create the owner account</h1>
+            <Field label="Setup code" hint="SETUP_CODE on the server">{(p) => <input {...p} type="password" required autoComplete="off" value={form.code} onChange={set('code')} />}</Field>
+            <Field label="Your name">{(p) => <input {...p} required autoComplete="name" value={form.name} onChange={set('name')} />}</Field>
+            <Field label="Email">{(p) => <input {...p} type="email" required autoComplete="username" value={form.email} onChange={set('email')} />}</Field>
+            <Field label="Password" hint="10 characters or more">{(p) => <input {...p} type="password" required minLength={10} autoComplete="new-password" value={form.password} onChange={set('password')} />}</Field>
+            <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={form.demoClient} onChange={(e) => setForm({ ...form, demoClient: e.target.checked })} className="size-5" />Add a demo client too</label>
+            {create.isError && <p role="alert" className="text-bad">{(create.error as ApiError).message}</p>}
+            <Button type="submit" variant="primary" disabled={create.isPending}>{create.isPending ? 'Creating…' : 'Create account'}</Button>
+          </form>
+        )}
+    </main>
   )
 }
 

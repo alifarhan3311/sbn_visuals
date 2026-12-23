@@ -7,10 +7,11 @@ import {
 } from '../middleware/auth.js'
 import { limit } from '../middleware/rateLimit.js'
 import { Client, MagicToken, User } from '../models/index.js'
+import { addDemoClient } from '../services/demoClient.js'
 import { sendMail } from '../services/mail/index.js'
-import { hashPassword, randomToken, sha256, verifyPassword } from '../utils/crypto.js'
+import { hashPassword, randomToken, safeEqual, sha256, verifyPassword } from '../utils/crypto.js'
 import { AppError, ok, wrap } from '../utils/http.js'
-import { email } from '../utils/schemas.js'
+import { email, required } from '../utils/schemas.js'
 import { checkTotp } from '../utils/totp.js'
 
 export const authRouter = Router()
@@ -38,6 +39,20 @@ authRouter.post('/login', limit(15, 10, 'Too many sign-in attempts. Wait 15 minu
   await user.save()
   setAdminCookies(res, { id: String(user._id), sessionId: session.id }, refreshToken)
   ok(res, { user: { id: user._id, name: user.name, email: user.email, role: user.role } })
+}))
+
+const setupOpen = async () => Boolean(env.SETUP_CODE) && !(await User.exists({ role: 'owner' }))
+
+authRouter.get('/setup', wrap(async (_req, res) => ok(res, { open: await setupOpen() })))
+
+/** Makes the first owner from the browser, for hosts without a terminal. Closed for good once an owner exists. */
+authRouter.post('/setup', limit(15, 5, 'Too many attempts. Wait 15 minutes'), wrap(async (req, res) => {
+  const input = z.object({ code: z.string().max(200), name: required(120, 'Name'), email, password: z.string().min(10, 'Use at least 10 characters').max(200), demoClient: z.boolean().default(false) }).parse(req.body)
+  if (!(await setupOpen())) throw new AppError(403, 'SETUP_CLOSED', 'Setup is closed. Sign in instead')
+  if (!safeEqual(sha256(input.code.trim()), sha256(env.SETUP_CODE!.trim()))) throw new AppError(401, 'BAD_CODE', 'That setup code is not right')
+  await User.create({ name: input.name, email: input.email.toLowerCase(), role: 'owner', passwordHash: await hashPassword(input.password) })
+  const clientLink = input.demoClient ? await createMagicLink((await addDemoClient())._id, 'invite') : undefined
+  ok(res, { clientLink })
 }))
 
 /** Two tabs can refresh at the same moment; the loser presents a token that was valid a second ago. */

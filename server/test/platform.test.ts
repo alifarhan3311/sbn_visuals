@@ -3,7 +3,8 @@ import mongoose from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app.js'
-import { AuditLog, Client, getSettings, MagicToken, MailLog, Media, Package, Project, Service, User } from '../src/models/index.js'
+import { env } from '../src/config/env.js'
+import { AuditLog, Client, ClientProject, getSettings, MagicToken, MailLog, Media, Package, Project, Service, User } from '../src/models/index.js'
 import { refreshOldDemo } from '../src/services/demo.js'
 import { hashPassword } from '../src/utils/crypto.js'
 import { totp } from '../src/utils/totp.js'
@@ -48,6 +49,35 @@ describe.skipIf(!uri)('platform', () => {
     const stored = (await request(app).post(path).field('signature', signed.fields.signature).attach('file', Buffer.from('video'), filename).expect(200)).body
     return { provider: 'local', publicId: stored.public_id, signature: stored.signature, bytes: stored.bytes, resourceType: stored.resource_type, format: stored.format, access, originalName: filename }
   }
+
+  describe('first-owner setup', () => {
+    const input = { code: 'a-long-setup-code', name: 'First', email: 'first@test.pk', password: 'first-password', demoClient: true }
+    afterAll(() => { env.SETUP_CODE = undefined })
+
+    it('stays closed without a code on the server, and once an owner exists', async () => {
+      expect((await request(app).get('/api/auth/setup')).body.data.open).toBe(false)
+      env.SETUP_CODE = input.code
+      expect((await request(app).get('/api/auth/setup')).body.data.open).toBe(false)
+      await request(app).post('/api/auth/setup').send(input).expect(403)
+    })
+
+    it('makes one owner and a demo client when there is none', async () => {
+      env.SETUP_CODE = input.code
+      await User.updateMany({ role: 'owner' }, { role: 'editor' })
+      expect((await request(app).get('/api/auth/setup')).body.data.open).toBe(true)
+      await request(app).post('/api/auth/setup').send({ ...input, code: 'wrong' }).expect(401)
+      const res = await request(app).post('/api/auth/setup').send(input).expect(200)
+      const token = new URL(res.body.data.clientLink).hash.slice(1)
+      await request(app).post('/api/auth/magic-verify').send({ token }).expect(200)
+      await request(app).post('/api/auth/login').send({ email: input.email, password: input.password }).expect(200)
+      await request(app).post('/api/auth/setup').send(input).expect(403)
+      await User.deleteOne({ email: input.email })
+      await User.updateOne({ email: 'owner@test.pk' }, { role: 'owner' })
+      const demo = await Client.findOneAndDelete({ email: 'demo-client@example.com' })
+      await ClientProject.deleteMany({ clientId: demo!._id })
+      await MagicToken.deleteMany({ clientId: demo!._id })
+    })
+  })
 
   describe('sign-in', () => {
     it('rejects bad passwords and anonymous access', async () => {

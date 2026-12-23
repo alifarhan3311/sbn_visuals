@@ -35,6 +35,8 @@ const schema = z
     CLIENT_DIST: optional,
     /** Shared with the site's host, which adds it to every request it passes on. */
     ORIGIN_SECRET: optional,
+    /** Lets whoever knows it make the first owner at /admin. Does nothing once an owner exists. */
+    SETUP_CODE: z.preprocess(blank, z.string().min(12, 'use at least 12 characters').optional()),
     SENTRY_DSN: optional,
     CRON_ENABLED: z.preprocess(blank, z.enum(['true', 'false']).default('true')).transform((v) => v === 'true'),
     AI_ENABLED: z.preprocess(blank, z.enum(['true', 'false']).default('true')).transform((v) => v === 'true'),
