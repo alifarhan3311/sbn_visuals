@@ -5,10 +5,11 @@ import { source, storage } from './analytics'
  * What the visitor seems to be here for. Changes the hero reel and call to action, once per
  * visit at most, and the visitor can switch it back.
  */
-export type Intent = 'vertical' | 'product' | 'event' | 'brand'
+export type Intent = 'vertical' | 'product' | 'wedding' | 'corporate' | 'event' | 'brand'
 const RULES: [Intent, RegExp][] = [
   ['vertical', /reel|vertical|tiktok|instagram|shorts|social/i], ['product', /product|ecom|catalog|daraz|amazon/i],
-  ['event', /event|wedding|concert|conference/i], ['brand', /brand|commercial|tvc|\bad\b|campaign/i],
+  ['wedding', /wedding|shaadi|nikah|mehndi|mehendi|baraat|barat|walima|bride|bridal/i], ['corporate', /corporate|conference|seminar|summit|convention/i],
+  ['event', /event|concert/i], ['brand', /brand|commercial|tvc|\bad\b|campaign/i],
 ]
 export const readIntent = (text: string): Intent | null => RULES.find(([, rule]) => rule.test(text))?.[0] ?? null
 

@@ -13,13 +13,14 @@ import { absoluteUrl, Seo, SITE } from './Seo'
 import { Slate } from './Slate'
 import { SiteLayout } from './SiteLayout'
 import { Export } from './sections/Export'
+import { Gallery } from './sections/Gallery'
 import { Hero } from './sections/Hero'
 import { Process } from './sections/Process'
 import { Services } from './sections/Services'
 import { Studio } from './sections/Studio'
 import { Work } from './sections/Work'
 
-const DEFAULT_ORDER = ['hero', 'work', 'services', 'process', 'studio', 'export']
+const DEFAULT_ORDER = ['hero', 'work', 'gallery', 'services', 'process', 'studio', 'export']
 
 function Footer() {
   const { data } = useSettings()
@@ -64,11 +65,11 @@ export default function SitePage() {
 
   const start = () => { goToClip('export'); if (settings?.aiEnabled) window.dispatchEvent(new Event('sbn:brief')) }
   const sections: Record<string, ReactNode> = {
-    hero: <Hero onStart={start} />, work: <Work search={<WorkSearch results={results} onResults={setResults} />} results={results} />, services: <Services />, process: <Process />, studio: <Studio />, export: <Export><Assist /></Export>,
+    hero: <Hero onStart={start} />, work: <Work search={<WorkSearch results={results} onResults={setResults} />} results={results} />, gallery: <Gallery />, services: <Services />, process: <Process />, studio: <Studio />, export: <Export><Assist /></Export>,
   }
   const base = settings?.sectionOrder?.length ? settings.sectionOrder : DEFAULT_ORDER
   // Someone who came for a specific service sees services straight after the hero.
-  const order = adapted === 'product' || adapted === 'event' ? ['hero', 'services', ...base.filter((k) => k !== 'hero' && k !== 'services')] : base
+  const order = adapted && ['product', 'wedding', 'corporate', 'event'].includes(adapted) ? ['hero', 'services', ...base.filter((k) => k !== 'hero' && k !== 'services')] : base
   return (
     <SiteLayout>
       <Loader />

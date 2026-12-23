@@ -47,12 +47,13 @@ export function MediaTile({ media, onClick, selected }: { media: LibraryMedia; o
   )
 }
 
-export function MediaLibrary({ type, onPick }: { type?: 'image' | 'video'; onPick: (m: LibraryMedia) => void }) {
+export function MediaLibrary({ type, onPick, onUploaded, picked }: { type?: 'image' | 'video'; onPick: (m: LibraryMedia) => void; onUploaded?: (m: LibraryMedia[]) => void; picked?: string[] }) {
   const [q, setQ] = useState('')
   const [kind, setKind] = useState<string>(type ?? '')
   const [page, setPage] = useState(1)
   const input = useRef<HTMLInputElement>(null)
-  const { upload, progress } = useUploader()
+  const { upload: send, progress } = useUploader()
+  const upload = async (files: Iterable<File>) => { const saved = await send(files); if (saved.length) onUploaded?.(saved) }
   const { data } = useQuery({ queryKey: ['admin', 'media', q, kind, page], queryFn: () => api.get<Page<LibraryMedia>>(`/admin/media${query({ q, type: kind, page, limit: 48 })}`), placeholderData: (p) => p })
   return (
     <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void upload(e.dataTransfer.files) }}>
@@ -64,7 +65,7 @@ export function MediaLibrary({ type, onPick }: { type?: 'image' | 'video'; onPic
         <p className="self-center text-sm text-muted">or drop files here</p>
       </div>
       <Progress progress={progress} />
-      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{data?.items.map((m) => <MediaTile key={m._id} media={m} onClick={() => onPick(m)} />)}</div>
+      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">{data?.items.map((m) => <MediaTile key={m._id} media={m} selected={picked?.includes(m._id)} onClick={() => onPick(m)} />)}</div>
       {data?.items.length === 0 && <Empty>{q || kind ? 'No files match.' : 'No files yet. Upload the first one.'}</Empty>}
       {data && data.pages > 1 && <div className="mt-4 flex items-center gap-3"><Button disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button><span className="meta">{page} / {data.pages}</span><Button disabled={page >= data.pages} onClick={() => setPage(page + 1)}>Next</Button></div>}
     </div>
@@ -84,22 +85,28 @@ export function MediaField({ value, type, onChange, label }: { value?: Media | n
   )
 }
 
-export function MediaListField({ value, onChange }: { value: Media[]; onChange: (m: Media[]) => void }) {
+export function MediaListField({ value, onChange, type = 'image', noun = 'stills', max }: { value: Media[]; onChange: (m: Media[]) => void; type?: 'image' | 'any'; noun?: string; max?: number }) {
   const [open, setOpen] = useState(false)
   const [drag, setDrag] = useState<number | null>(null)
   const move = (from: number, to: number) => { const next = [...value]; next.splice(to, 0, ...next.splice(from, 1)); onChange(next) }
+  const add = (files: Media[]) => {
+    const fresh = files.filter((m) => (type === 'image' ? m.resourceType === 'image' : m.resourceType !== 'raw') && !value.some((v) => v._id === m._id))
+    const room = max === undefined ? fresh : fresh.slice(0, Math.max(0, max - value.length))
+    if (room.length) onChange([...value, ...room])
+    if (room.length < fresh.length) toast(`Only ${max} fit here`)
+  }
   return (
     <div>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {value.map((m, i) => (
           <li key={m._id} draggable onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag !== null) move(drag, i); setDrag(null) }} className="border border-line">
-            <img src={preview(m)} alt={m.alt ?? ''} className="aspect-video w-full object-cover" />
-            <div className="flex justify-between"><button type="button" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, i - 1)} className="meta size-8 disabled:opacity-20">◄</button><button type="button" aria-label="Remove still" onClick={() => onChange(value.filter((_, n) => n !== i))} className="meta size-8 text-muted">✕</button><button type="button" aria-label="Move later" disabled={i === value.length - 1} onClick={() => move(i, i + 1)} className="meta size-8 disabled:opacity-20">►</button></div>
+            <div className="hatch aspect-video overflow-hidden">{preview(m) ? <img src={preview(m)} alt={m.alt ?? ''} className="size-full object-cover" /> : m.url && <video src={`${m.url}#t=0.5`} preload="metadata" muted className="size-full object-cover" />}</div>
+            <div className="flex justify-between"><button type="button" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, i - 1)} className="meta size-8 disabled:opacity-20">◄</button><button type="button" aria-label={`Remove from ${noun}`} onClick={() => onChange(value.filter((_, n) => n !== i))} className="meta size-8 text-muted">✕</button><button type="button" aria-label="Move later" disabled={i === value.length - 1} onClick={() => move(i, i + 1)} className="meta size-8 disabled:opacity-20">►</button></div>
           </li>
         ))}
       </ul>
-      <Button className="mt-2" onClick={() => setOpen(true)}>Add stills</Button>
-      {open && <Drawer wide title="Add stills" onClose={() => setOpen(false)}><MediaLibrary type="image" onPick={(m) => { if (!value.some((v) => v._id === m._id)) onChange([...value, m]); toast('Added') }} /></Drawer>}
+      <Button className="mt-2" onClick={() => setOpen(true)}>Add {noun}</Button>
+      {open && <Drawer wide title={`Add ${noun}`} onClose={() => setOpen(false)}><p className="mb-4 text-muted">Click a file to add it, click again to take it out. New uploads are added by themselves.</p><MediaLibrary type={type === 'image' ? 'image' : undefined} picked={value.map((v) => v._id)} onUploaded={add} onPick={(m) => (value.some((v) => v._id === m._id) ? onChange(value.filter((v) => v._id !== m._id)) : add([m]))} /></Drawer>}
     </div>
   )
 }

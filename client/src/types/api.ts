@@ -1,6 +1,6 @@
 /** Mirrors the server models. A mismatch here is a bug. */
 export type AspectRatio = '16:9' | '9:16' | '1:1'
-export type ProjectType = 'brand-film' | 'product' | 'event' | 'photography' | 'motion' | 'vertical' | 'podcast'
+export type ProjectType = 'wedding' | 'corporate' | 'brand-film' | 'product' | 'event' | 'photography' | 'motion' | 'vertical' | 'podcast'
 
 export interface Media {
   _id: string
@@ -86,6 +86,9 @@ export interface SiteSettings {
   socials: { platform: string; url: string }[]
   showreel?: Media
   showreelVertical?: Media
+  heroImages?: Media[]
+  galleryWedding?: Media[]
+  galleryCorporate?: Media[]
   portrait?: Media
   deckPdfUrl?: string
   sectionOrder: string[]

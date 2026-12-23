@@ -50,7 +50,7 @@ export function Services() {
   const { data: services } = useServices()
   const { data: packages } = usePackages()
   return (
-    <Section id="services" label="C03_SERVICES" title={['Effects', 'rack']} intro="Eight things we do. Load one, or chain a few on the same project.">
+    <Section id="services" label="C04_SERVICES" title={['Effects', 'rack']} intro="Eight things we do. Load one, or chain a few on the same project.">
       <ul className="grid gap-1">{services?.map((s, i) => <Unit key={s._id} service={s} index={i} />)}</ul>
       {packages && packages.length > 0 && (
         <div className="mt-24">

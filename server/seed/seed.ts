@@ -5,32 +5,11 @@
 import mongoose from 'mongoose'
 import { env } from '../src/config/env.js'
 import { ClientLogo, Faq, Gear, Media, Package, Project, Service, Settings, Testimonial } from '../src/models/index.js'
+import { addDemoContent, refreshOldDemo } from '../src/services/demo.js'
 
 if (!env.MONGODB_URI) throw new Error('Set MONGODB_URI in .env first')
 await mongoose.connect(env.MONGODB_URI)
 await Promise.all([Media, Project, Service, Settings].map((m) => (m as typeof Media).createIndexes()))
-
-// ── demo footage ─ PLACEHOLDER: generated test clips, replace with real work ──
-const clip = async (name: string, width: number, height: number, duration: number, alt: string) => {
-  const url = `/demo/${name}.mp4`
-  await Media.updateOne({ publicId: `demo/${name}` }, {
-    $setOnInsert: {
-      provider: 'static', access: 'public', url, secureUrl: url, resourceType: 'video', format: 'mp4', width, height, duration,
-      posterUrl: `/demo/${name}.webp`, alt, variants: [{ label: 'webm', url: `/demo/${name}.webm` }],
-    },
-  }, { upsert: true })
-  return (await Media.findOne({ publicId: `demo/${name}` }))!._id
-}
-const still = async (name: string, alt: string, width = 1600, height = 900) => {
-  const url = `/demo/${name}.webp`
-  await Media.updateOne({ publicId: `demo/still-${name}` }, {
-    $setOnInsert: { provider: 'static', access: 'public', url, secureUrl: url, posterUrl: url, resourceType: 'image', format: 'webp', width, height, alt },
-  }, { upsert: true })
-  return (await Media.findOne({ publicId: `demo/still-${name}` }))!._id
-}
-
-const showreel = await clip('showreel', 960, 540, 15, 'Placeholder showreel made of generated test clips')
-const grade = { before: await still('grade-before', 'Placeholder frame, flat log image'), after: await still('grade-after', 'Placeholder frame, graded') }
 
 // ── settings ─ client data, verbatim from the plan ──
 await Settings.updateOne({ key: 'main' }, {
@@ -40,7 +19,6 @@ await Settings.updateOne({ key: 'main' }, {
     address: 'Office # 410, 4th Floor, Noor Trade Centre, Main University Rd, Block 13 A, Gulshan-e-Iqbal, Karachi',
     mapsUrl: 'https://maps.app.goo.gl/tdRuWkoCWnKxfMD77',
     // geo, socials and portrait are left empty: owner to supply in Admin > Settings.
-    showreel, showreelVertical: await clip('bokeh-v', 540, 960, 5, 'Placeholder vertical reel'),
     deckPdfUrl: '/sbn-visuals-profile.pdf',
     seo: {
       title: 'SBN Visuals | Visual production agency, Karachi',
@@ -97,32 +75,8 @@ if (!(await Faq.countDocuments())) {
   ].map(([question, answer], order) => ({ question, answer, order })))
 }
 
-// ── demo projects ─ PLACEHOLDER: flagged so the site labels them as demos ──
-const demo = [
-  ['Skyline at dusk', 'dusk', 'brand-film', 6, '16:9', ['brand film', 'city', 'golden hour'], true],
-  ['Amber bottle', 'product', 'product', 6, '16:9', ['product', 'studio', 'macro'], true],
-  ['Stage lights', 'stage', 'event', 6, '16:9', ['event', 'concert', 'multi-camera'], true],
-  ['Night drive', 'bokeh', 'photography', 6, '16:9', ['night', 'portrait', 'lens'], false],
-  ['Lens chart', 'chart', 'motion', 5, '16:9', ['motion graphics', 'titles'], false],
-  ['Two voices', 'wave', 'podcast', 6, '16:9', ['podcast', 'interview', 'audio'], false],
-  ['Night drive, vertical', 'bokeh-v', 'vertical', 5, '9:16', ['reels', 'vertical', 'night'], true],
-  ['Amber bottle, vertical', 'product-v', 'vertical', 5, '9:16', ['reels', 'vertical', 'product'], false],
-  ['Stage lights, vertical', 'stage-v', 'vertical', 5, '9:16', ['reels', 'vertical', 'event'], false],
-] as const
-for (const [order, [title, file, type, seconds, ratio, tags, featured]] of demo.entries()) {
-  const portrait = ratio === '9:16'
-  const reel = await clip(file, portrait ? 540 : 960, portrait ? 960 : 540, seconds, `Placeholder clip: ${title}`)
-  const others = portrait ? [] : await Promise.all(['dusk', 'product', 'stage', 'bokeh'].filter((n) => n !== file).slice(0, 3).map((n) => still(n, `Placeholder still from ${n}`, 960, 540)))
-  await Project.updateOne({ slug: `demo-${file}` }, {
-    $setOnInsert: {
-      title, type, reel, cover: reel, stills: others, grade: file === 'dusk' ? grade : undefined, featured, order, tags: [...tags],
-      clientName: 'Demo entry', summary: 'Placeholder entry with generated footage. Replace it with a real project from the admin panel.',
-      brief: 'This entry shows how a case study looks once real footage and credits are added.',
-      role: ['Direction', 'Edit', 'Grade'], credits: [{ name: 'Sadiq Bin Naeem', role: 'Director / Colorist' }],
-      year: new Date().getFullYear(), durationSeconds: seconds, aspectRatios: portrait ? ['9:16'] : ['16:9', '1:1'], status: 'published', isPlaceholder: true,
-    },
-  }, { upsert: true })
-}
+// ── demo projects, hero and gallery ─ PLACEHOLDER: stock footage, flagged so the site labels it as a demo ──
+if (!(await refreshOldDemo()) && !(await Project.countDocuments().setOptions({ withDeleted: true }))) await addDemoContent()
 
 // Testimonials and client logos stay empty until there are real ones.
 await Promise.all([Testimonial.createCollection(), ClientLogo.createCollection()])

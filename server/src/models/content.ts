@@ -1,7 +1,7 @@
 import { Schema } from 'mongoose'
 import { defineModel, ObjectId, oneOf } from './base.js'
 
-export const PROJECT_TYPES = ['brand-film', 'product', 'event', 'photography', 'motion', 'vertical', 'podcast'] as const
+export const PROJECT_TYPES = ['wedding', 'corporate', 'brand-film', 'product', 'event', 'photography', 'motion', 'vertical', 'podcast'] as const
 export const RATIOS = ['16:9', '9:16', '1:1'] as const
 
 export const Media = defineModel(
@@ -138,7 +138,7 @@ export const ClientLogo = defineModel(
   new Schema({ name: { type: String, required: true }, logo: mediaRef, url: String, ...ordered }),
 )
 
-export const SECTIONS = ['hero', 'work', 'services', 'process', 'studio', 'export'] as const
+export const SECTIONS = ['hero', 'work', 'gallery', 'services', 'process', 'studio', 'export'] as const
 
 export const Settings = defineModel(
   'Settings',
@@ -157,6 +157,10 @@ export const Settings = defineModel(
     socials: [{ _id: false, platform: String, url: String }],
     showreel: mediaRef,
     showreelVertical: mediaRef,
+    /** Pictures behind the headline. With none, the showreel plays there. */
+    heroImages: [mediaRef],
+    galleryWedding: [mediaRef],
+    galleryCorporate: [mediaRef],
     portrait: mediaRef,
     deckPdfUrl: String,
     sectionOrder: { type: [String], default: () => [...SECTIONS] },
@@ -177,9 +181,16 @@ export const Settings = defineModel(
   }),
 )
 
+/** Every place on the settings document that holds a file. */
+export const SETTINGS_MEDIA = ['showreel', 'showreelVertical', 'heroImages', 'galleryWedding', 'galleryCorporate', 'portrait', 'seo.ogImage']
+
 export async function getSettings() {
-  return (
+  const settings =
     (await Settings.findOne({ key: 'main' })) ??
     (await Settings.findOneAndUpdate({ key: 'main' }, { $setOnInsert: { key: 'main' } }, { upsert: true, returnDocument: 'after' }))!
-  )
+  // A section added in a later version joins an order saved before it, after the one it follows by default.
+  const order = [...settings.sectionOrder]
+  for (const [i, section] of SECTIONS.entries()) if (!order.includes(section)) order.splice(order.indexOf(SECTIONS[i - 1]!) + 1, 0, section)
+  if (order.length !== settings.sectionOrder.length) settings.sectionOrder = order
+  return settings
 }

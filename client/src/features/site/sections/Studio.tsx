@@ -11,7 +11,7 @@ export function Studio() {
   const { data: testimonials } = useTestimonials()
   const { data: logos } = useClientLogos()
   return (
-    <Section id="studio" label="C05_STUDIO" title={['Who is', 'behind it']}>
+    <Section id="studio" label="C06_STUDIO" title={['Who is', 'behind it']}>
       <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
         <figure className="self-start">
           <div className="relative p-3">

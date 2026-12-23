@@ -40,6 +40,14 @@ Sign in at `/admin`. Nothing on the site changes until you press Save or Publish
 
 Delete the demo projects once you have real ones. Name a client only if they agreed to it.
 
+### Change the hero pictures and the gallery
+1. Open **Hero and gallery**.
+2. Press **Add hero pictures**, **Add wedding files** or **Add corporate files**. Upload from the same window, or click files already in the library.
+3. Drag to change the order, press ✕ to take one out, then press **Save changes**.
+
+With no hero pictures, the showreel plays behind the headline. The gallery is hidden while it is empty.
+On the live site, uploads need the Cloudinary keys to be set on the API.
+
 ### Change pricing
 1. Open **Packages** and pick one.
 2. Change the starting price and what is included.
@@ -69,7 +77,7 @@ Deleted items can be restored from the same list. **Audit log** shows who change
 Visitors only see the Vercel address. Vercel passes `/api` on to Render, so sign-in works with or without your own domain.
 
 **1. API on Render**
-1. In Render choose New, Blueprint, and pick this repository. It reads `render.yaml`.
+1. In Render choose New, Blueprint, and pick this repository. It reads `render.yaml`. Render may ask for a payment card, even for the free plan.
 2. Fill in what it asks for. `MONGODB_URI` is the Atlas address with `/sbn_visuals` before the `?`. For `CLIENT_URL` use the address you want on Vercel, such as `https://sbn-visuals.vercel.app`, with no slash at the end. Leave keys you do not have yet empty.
 3. In the service open Connect, Outbound, and add those addresses in Atlas under Network Access.
 4. Open `https://YOUR-API.onrender.com/api/health`. It should say `"db":"connected"`.
@@ -117,7 +125,7 @@ Every variable is explained in `.env.example`.
 - [ ] Change the database password if it was ever shared in a chat, and allow only the server's IP addresses in Atlas
 - [ ] Turn on two-step sign-in for each owner, under Account
 - [ ] Verify the sending domain in Resend
-- [ ] Replace the demo projects, showreel, prices, turnaround times, gear list and the profile PDF (`client/public/sbn-visuals-profile.pdf`)
+- [ ] Replace the demo projects, hero pictures, gallery, showreel, prices, turnaround times, gear list and the profile PDF (`client/public/sbn-visuals-profile.pdf`)
 - [ ] Add social links, the portrait and the map position in Settings
 - [ ] Turn on Atlas backups and alerts. Backups need a paid cluster; on the free tier run `mongodump` on a schedule
 - [ ] Point an uptime monitor at `/api/health`. It answers 503 when the database is down

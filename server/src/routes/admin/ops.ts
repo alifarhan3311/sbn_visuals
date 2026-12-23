@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { audit } from '../../middleware/audit.js'
 import { requireOwner } from '../../middleware/auth.js'
 import {
-  AiUsage, AuditLog, Booking, ClientProject, Deliverable, Event, getSettings, Invoice, Lead, LEAD_STATUSES, MailLog, Message, Project, ReviewComment, SECTIONS, STAGES, User,
+  AiUsage, AuditLog, Booking, ClientProject, Deliverable, Event, getSettings, Invoice, Lead, LEAD_STATUSES, MailLog, Media, Message, Project, ReviewComment, SECTIONS, SETTINGS_MEDIA, STAGES, User,
 } from '../../models/index.js'
 import { aiState } from '../../services/ai/budget.js'
 import { hashPassword, verifyPassword } from '../../utils/crypto.js'
@@ -84,7 +84,7 @@ const settingsSchema = z.object({
   sectionVisibility: z.partialRecord(z.enum(SECTIONS), z.boolean()), announcement: z.object({ text: text(200).optional(), isActive: z.boolean(), href: link.optional() }), seo: z.object({ title: text(120).optional(), description: text(300).optional(), ogImage: optionalId }),
   maintenanceMode: z.boolean(), paymentNote: text(1000), replySamples: z.array(text(3000)).max(8), ai: z.object({ enabled: z.boolean(), dailyTokenBudget: z.number().int().min(0).max(1e9) }),
 }).partial()
-const MEDIA_FIELDS = 'showreel showreelVertical portrait seo.ogImage'
+const MEDIA_FIELDS = SETTINGS_MEDIA.join(' ')
 opsRouter.get('/settings', wrap(async (_req, res) => ok(res, { ...(await (await getSettings()).populate(MEDIA_FIELDS)).toObject({ flattenMaps: true }), aiState: await aiState() })))
 opsRouter.put('/settings', requireOwner, wrap(async (req, res) => {
   const { ai, ...input } = settingsSchema.parse(req.body)
@@ -95,6 +95,28 @@ opsRouter.put('/settings', requireOwner, wrap(async (req, res) => {
   await settings.save()
   await audit(req, 'update', 'Settings', settings._id, before, settings.toObject({ flattenMaps: true }))
   ok(res, (await settings.populate(MEDIA_FIELDS)).toObject({ flattenMaps: true }))
+}))
+
+// ── hero pictures and gallery ─ content, so editors can change it too ──
+const files = z.array(id).max(200).refine((list) => new Set(list).size === list.length, 'The same file is listed twice')
+const homepageSchema = z.object({ heroImages: files.max(8, 'Up to 8 pictures'), galleryWedding: files, galleryCorporate: files }).partial()
+const homepage = async (settings: Awaited<ReturnType<typeof getSettings>>) => {
+  const { heroImages, galleryWedding, galleryCorporate } = (await settings.populate(MEDIA_FIELDS)).toObject()
+  return { heroImages, galleryWedding, galleryCorporate }
+}
+opsRouter.get('/homepage', wrap(async (_req, res) => ok(res, await homepage(await getSettings()))))
+opsRouter.put('/homepage', wrap(async (req, res) => {
+  const input = homepageSchema.parse(req.body)
+  const settings = await getSettings()
+  const before = Object.fromEntries(Object.keys(input).map((k) => [k, settings.get(k)]))
+  const heroIds = input.heroImages ?? []
+  if (heroIds.length && (await Media.countDocuments({ _id: { $in: heroIds }, resourceType: 'image', access: 'public' })) !== heroIds.length) throw badRequest('Hero pictures must be images from the media library')
+  const shown = [...(input.galleryWedding ?? []), ...(input.galleryCorporate ?? [])]
+  if (shown.length && (await Media.countDocuments({ _id: { $in: shown }, resourceType: { $in: ['image', 'video'] }, access: 'public' })) !== new Set(shown).size) throw badRequest('The gallery takes images and videos from the media library')
+  settings.set(input)
+  await settings.save()
+  await audit(req, 'update', 'Homepage', settings._id, before, input)
+  ok(res, await homepage(settings))
 }))
 
 // ── own account ──

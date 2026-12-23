@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { env } from '../../config/env.js'
 import { limit } from '../../middleware/rateLimit.js'
 import {
-  Booking, BUDGETS, ClientLogo, Event, EVENT_NAMES, Faq, Gear, getSettings, Moodboard, Package, Project, PROJECT_TYPES, RATIOS,
+  SETTINGS_MEDIA, Booking, BUDGETS, ClientLogo, Event, EVENT_NAMES, Faq, Gear, getSettings, Moodboard, Package, Project, PROJECT_TYPES, RATIOS,
   Service, Subscriber, Testimonial,
 } from '../../models/index.js'
 import { aiAvailable } from '../../services/ai/budget.js'
@@ -24,7 +24,7 @@ const CARD = '-clientId -stats -deletedAt -updatedAt'
 const cards = (filter: object) => Project.find({ ...filter, status: 'published' }).select(CARD).populate('cover reel', MEDIA)
 
 publicRouter.get('/settings', wrap(async (_req, res) => {
-  const s = (await getSettings().then((doc) => doc.populate('showreel showreelVertical portrait seo.ogImage', MEDIA))).toObject({ flattenMaps: true }) as any
+  const s = (await getSettings().then((doc) => doc.populate(SETTINGS_MEDIA.join(' '), MEDIA))).toObject({ flattenMaps: true }) as any
   const { ai: _ai, key: _key, paymentNote: _note, replySamples: _samples, deletedAt: _d, createdAt: _c, updatedAt: _u, _id, ...shown } = s
   res.set('Cache-Control', cache(30))
   ok(res, { ...shown, aiEnabled: await aiAvailable() })

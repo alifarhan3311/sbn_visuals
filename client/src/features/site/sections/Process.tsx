@@ -30,10 +30,10 @@ export function Process() {
 
   return (
     // The outer section keeps its measured height while GSAP pins the inner one.
-    <section id="process" data-clip="C04_PROCESS" tabIndex={-1} aria-labelledby="process-title" className="border-t border-line">
+    <section id="process" data-clip="C05_PROCESS" tabIndex={-1} aria-labelledby="process-title" className="border-t border-line">
       <section ref={root} className={horizontal ? 'flex h-screen flex-col overflow-hidden pt-[calc(var(--hud-h)+48px)] pb-[calc(var(--timeline-h)+32px)]' : 'px-4 py-24 sm:px-6'}>
         <div className={horizontal ? 'px-12' : ''}>
-          <p className="meta mb-6 text-muted">C04_PROCESS</p>
+          <p className="meta mb-6 text-muted">C05_PROCESS</p>
           <h2 id="process-title" className="display text-[clamp(3rem,7vw,6.5rem)]">Five cuts to final</h2>
         </div>
         <ol ref={track} className={horizontal ? 'mt-auto flex w-max pl-12' : 'mt-12 grid gap-1'}>

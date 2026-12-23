@@ -16,6 +16,7 @@ const Calendar = lazy(() => import('./pages/Calendar'))
 const Delivery = lazy(() => import('./pages/Delivery'))
 const Review = lazy(() => import('./pages/Review'))
 const MediaPage = lazy(() => import('./pages/Media'))
+const Homepage = lazy(() => import('./pages/Homepage'))
 const Analytics = lazy(() => import('./pages/Analytics'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Users = lazy(() => import('./pages/Users'))
@@ -26,7 +27,7 @@ const AiUsage = lazy(() => import('./pages/Logs').then((m) => ({ default: m.AiUs
 
 const NAV: { title: string; owner?: boolean; items: [string, string][] }[] = [
   { title: 'Work', items: [['', 'Dashboard'], ['leads', 'Leads'], ['follow-ups', 'Follow-ups'], ['calendar', 'Calendar'], ['clients', 'Clients'], ['delivery', 'Delivery'], ['review', 'Review inbox'], ['invoices', 'Invoices']] },
-  { title: 'Site', items: [['projects', 'Projects'], ['media', 'Media'], ['services', 'Services'], ['packages', 'Packages'], ['gear', 'Gear'], ['faqs', 'FAQs'], ['testimonials', 'Testimonials'], ['logos', 'Client logos'], ['analytics', 'Analytics']] },
+  { title: 'Site', items: [['homepage', 'Hero and gallery'], ['projects', 'Projects'], ['media', 'Media'], ['services', 'Services'], ['packages', 'Packages'], ['gear', 'Gear'], ['faqs', 'FAQs'], ['testimonials', 'Testimonials'], ['logos', 'Client logos'], ['analytics', 'Analytics']] },
   { title: 'Owner', owner: true, items: [['settings', 'Settings'], ['users', 'Users'], ['ai-usage', 'AI usage'], ['mail', 'Mail log'], ['audit', 'Audit log']] },
 ]
 const RESOURCES = { clients: r.clients, delivery: r.clientProjects, invoices: r.invoices, projects: r.projects, services: r.services, packages: r.packages, gear: r.gear, faqs: r.faqs, testimonials: r.testimonials, logos: r.logos }
@@ -84,6 +85,7 @@ function Shell({ me }: { me: Me }) {
             <Route path="calendar" element={<Calendar />} />
             <Route path="delivery/:id" element={<Delivery />} />
             <Route path="review" element={<Review />} />
+            <Route path="homepage" element={<Homepage />} />
             <Route path="media" element={<MediaPage />} />
             <Route path="analytics" element={<Analytics />} />
             <Route path="account" element={<Account />} />

@@ -3,7 +3,8 @@ import mongoose from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app.js'
-import { AuditLog, Client, MagicToken, MailLog, Package, Project, Service, User } from '../src/models/index.js'
+import { AuditLog, Client, getSettings, MagicToken, MailLog, Media, Package, Project, Service, User } from '../src/models/index.js'
+import { refreshOldDemo } from '../src/services/demo.js'
 import { hashPassword } from '../src/utils/crypto.js'
 import { totp } from '../src/utils/totp.js'
 
@@ -136,6 +137,47 @@ describe.skipIf(!uri)('platform', () => {
       expect(shown.sectionVisibility).toEqual({ studio: false })
       expect(shown.paymentNote).toBeUndefined()
       expect(shown.ai).toBeUndefined()
+    })
+    it('lets an editor change the hero pictures and gallery, in order, with real public files only', async () => {
+      const file = (publicId: string, more = {}) => Media.create({ publicId, url: `/${publicId}`, ...more })
+      const [a, b, film, secret] = await Promise.all([file('a'), file('b'), file('film', { resourceType: 'video' }), file('secret', { access: 'private' })])
+      const put = (body: object) => editor.put('/api/admin/homepage').send(body)
+      await stranger.put('/api/admin/homepage').send({ heroImages: [] }).expect(401)
+      await put({ heroImages: [film.id] }).expect(400)
+      await put({ galleryWedding: [secret.id] }).expect(400)
+      await put({ galleryWedding: [a.id, a.id] }).expect(400)
+      await put({ heroImages: [b.id, a.id], galleryWedding: [a.id, film.id] }).expect(200)
+      await put({ galleryCorporate: [b.id] }).expect(200)
+      const shown = (await request(app).get('/api/public/settings').expect(200)).body.data
+      expect(shown.heroImages.map((m: { url: string }) => m.url)).toEqual(['/b', '/a'])
+      expect(shown.galleryWedding).toHaveLength(2)
+      expect(shown.galleryCorporate).toHaveLength(1)
+      await owner.delete(`/api/admin/media/${a.id}`).expect(409)
+      await put({ heroImages: [], galleryWedding: [], galleryCorporate: [] }).expect(200)
+    })
+    it('adds the gallery to a section order saved before it existed', async () => {
+      await mongoose.connection.collection('settings').updateOne({ key: 'main' }, { $set: { sectionOrder: ['hero', 'services', 'work', 'process', 'studio', 'export'] } })
+      const { sectionOrder } = (await request(app).get('/api/public/settings').expect(200)).body.data
+      expect(sectionOrder).toEqual(['hero', 'services', 'work', 'gallery', 'process', 'studio', 'export'])
+      await owner.put('/api/admin/settings').send({ sectionOrder }).expect(200)
+    })
+    it('swaps the old demo entries once and leaves real projects and chosen pictures alone', async () => {
+      expect(await refreshOldDemo()).toBe(false)
+      const old = await Project.create({ title: 'Skyline at dusk', slug: 'demo-dusk', isPlaceholder: true, clientName: 'Demo entry' })
+      const mine = await Media.create({ publicId: 'mine', url: '/mine' })
+      const settings = await getSettings()
+      await settings.set({ heroImages: [mine._id] }).save()
+      expect(await refreshOldDemo()).toBe(true)
+      expect(await Project.findById(old._id)).toBeNull()
+      expect(await Project.countDocuments({ slug: 'first-film' })).toBe(1)
+      const demo = await Project.find({ slug: /^demo-/ }).lean()
+      expect(demo).toHaveLength(10)
+      expect(demo.every((p) => p.isPlaceholder)).toBe(true)
+      const after = await getSettings()
+      expect(after.heroImages.map(String)).toEqual([String(mine._id)])
+      expect(after.galleryWedding.length).toBeGreaterThan(5)
+      expect(await refreshOldDemo()).toBe(false)
+      await Project.updateMany({ slug: /^demo-/ }, { deletedAt: new Date() })
     })
   })
 

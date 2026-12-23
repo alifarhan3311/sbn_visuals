@@ -33,7 +33,7 @@ export const projects: Resource = {
     { label: 'Client', render: (p) => p.clientName ?? '—' }, { label: 'Type', render: (p: AdminProject) => TYPE_LABEL[p.type] }, { label: 'Year', render: (p) => <span className="meta">{p.year ?? '—'}</span> },
     { label: 'Opens', render: (p: AdminProject) => <span className="meta">{p.stats?.opens ?? 0}</span> }, { label: 'Status', render: (p) => <Status value={p.status} /> },
   ],
-  empty: { title: '', type: 'brand-film', role: [], credits: [], tags: [], stills: [], aspectRatios: ['16:9'], status: 'draft', year: new Date().getFullYear() },
+  empty: { title: '', type: 'wedding', role: [], credits: [], tags: [], stills: [], aspectRatios: ['16:9'], status: 'draft', year: new Date().getFullYear() },
   fields: [
     { key: 'title', label: 'Title', type: 'text' }, { key: 'slug', label: 'Address', hint: 'blank = from title', type: 'slug' }, { key: 'clientName', label: 'Client name', type: 'text' }, { key: 'type', label: 'Type', type: 'select', options: TYPES },
     { key: 'summary', label: 'Summary', type: 'textarea', rows: 2 }, { key: 'brief', label: 'Brief', type: 'textarea' }, { key: 'reel', label: 'Video', type: 'media', kind: 'video', full: true }, { key: 'cover', label: 'Cover', type: 'media', full: true }, { key: 'stills', label: 'Stills', type: 'mediaList' },

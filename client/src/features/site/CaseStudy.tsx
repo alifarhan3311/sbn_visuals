@@ -69,7 +69,7 @@ export function CaseStudy() {
           )}
           {p.stills.length > 0 && (
             <ul aria-label="Stills" className="flex snap-x gap-3 overflow-x-auto px-4 pb-16 sm:px-6 lg:px-12" tabIndex={0}>
-              {p.stills.map((s) => <li key={s._id} className="w-[min(80vw,640px)] shrink-0 snap-start"><img src={s.url} alt={s.alt ?? ''} width={s.width} height={s.height} loading="lazy" className="aspect-video w-full object-cover" /></li>)}
+              {p.stills.map((s) => <li key={s._id} className="shrink-0 snap-start"><img src={s.url} alt={s.alt ?? ''} width={s.width} height={s.height} loading="lazy" className="h-[min(60vh,420px)] w-auto max-w-[86vw] object-cover" /></li>)}
             </ul>
           )}
           <div className="border-t border-line px-4 py-16 text-center sm:px-6"><ButtonLink href="/#export" variant="solid">Start a project like this</ButtonLink></div>

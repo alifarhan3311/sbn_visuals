@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { audit } from '../../middleware/audit.js'
 import {
-  ClientLogo, ClientProject, Deliverable, Faq, Gear, Media, Package, Project, PROJECT_TYPES, RATIOS, type Ref, Service, Settings, Testimonial,
+  ClientLogo, ClientProject, Deliverable, Faq, Gear, Media, Package, Project, PROJECT_TYPES, RATIOS, type Ref, Service, Settings, SETTINGS_MEDIA, Testimonial,
 } from '../../models/index.js'
 import { embedDocument } from '../../services/ai/embeddings.js'
 import { buildUrls, signUpload, verifyUploadResult } from '../../services/media/index.js'
@@ -21,7 +21,7 @@ const mediaPopulate = (paths: string[]) => paths.map((path) => ({ path }))
 const projectSchema = z.object({
   title: required(160, 'Title'), slug: z.union([slug, z.literal('')]).optional(), clientName: text(160).optional(), clientId: optionalId,
   summary: text(600).optional(), brief: text(4000).optional(), role: lines, credits: z.array(z.object({ name: text(120), role: text(120) })).max(60).default([]),
-  type: z.enum(PROJECT_TYPES).default('brand-film'), categories: lines, tags: lines, year: z.number().int().min(1990).max(2100).nullish(),
+  type: z.enum(PROJECT_TYPES).default('wedding'), categories: lines, tags: lines, year: z.number().int().min(1990).max(2100).nullish(),
   durationSeconds: z.number().min(0).max(100_000).nullish(), aspectRatios: z.array(z.enum(RATIOS)).max(3).default([]),
   cover: optionalId, reel: optionalId, stills: z.array(id).max(60).default([]), grade: z.object({ before: optionalId, after: optionalId }).optional(),
   featured: z.boolean().default(false), order, status: z.enum(['draft', 'published', 'archived']).default('draft'), isPlaceholder: z.boolean().default(false),
@@ -108,13 +108,13 @@ export async function mediaUsage(mediaId: Ref): Promise<{ model: string; docId: 
   const any = (paths: string[]): Record<string, Ref> => ({ $or: paths.map((p) => ({ [p]: mediaId })) })
   const [p, s, l, d, cp] = await Promise.all([
     Project.find(any(['cover', 'reel', 'stills', 'grade.before', 'grade.after', 'seo.ogImage'])).select('title').lean(),
-    Settings.find(any(['showreel', 'showreelVertical', 'portrait', 'seo.ogImage'])).select('_id').lean(),
+    Settings.find(any(SETTINGS_MEDIA)).select('_id').lean(),
     ClientLogo.find({ logo: mediaId }).select('name').lean(),
     Deliverable.find({ media: mediaId }).select('label version').lean(),
     ClientProject.find({ assets: mediaId }).select('title').lean(),
   ])
   return [
-    ...p.map((x) => ({ model: 'Project', docId: String(x._id), title: x.title })), ...s.map((x) => ({ model: 'Settings', docId: String(x._id), title: 'Site settings' })),
+    ...p.map((x) => ({ model: 'Project', docId: String(x._id), title: x.title })), ...s.map((x) => ({ model: 'Settings', docId: String(x._id), title: 'Site settings, hero or gallery' })),
     ...l.map((x) => ({ model: 'ClientLogo', docId: String(x._id), title: x.name })), ...d.map((x) => ({ model: 'Deliverable', docId: String(x._id), title: x.label || `v${x.version}` })),
     ...cp.map((x) => ({ model: 'ClientProject', docId: String(x._id), title: x.title })),
   ]

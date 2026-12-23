@@ -100,7 +100,7 @@ export function Export({ children }: { children?: ReactNode }) {
   const pkg = packages?.find((p) => p.tier === tier)
 
   return (
-    <Section id="export" label="C06_EXPORT" title={['Export', 'your idea']} intro="Set what you know and leave the rest. Sadiq reads every one.">
+    <Section id="export" label="C07_EXPORT" title={['Export', 'your idea']} intro="Set what you know and leave the rest. Sadiq reads every one.">
       <div className="grid gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-24">
         <div>
           {children}
