@@ -43,7 +43,7 @@ export function References({ onDone }: { onDone: () => void }) {
   if (r) {
     return (
       <div>
-        <dl className="border-b border-line">{[['LIGHTING', r.lighting], ['GRADE', r.grade], ['PACING', r.pacing], ['SHOTS', r.shotTypes.join(', ')]].map(([k, v]) => <div key={k} className="grid gap-1 border-t border-line py-2 sm:grid-cols-[8rem_1fr]"><dt className="meta self-center text-muted">{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl className="border-b border-line">{[['Lighting', r.lighting], ['Colour', r.grade], ['Pacing', r.pacing], ['Shots', r.shotTypes.join(', ')]].map(([k, v]) => <div key={k} className="grid gap-1 border-t border-line py-2 sm:grid-cols-[8rem_1fr]"><dt className="meta self-center text-muted">{k}</dt><dd>{v}</dd></div>)}</dl>
         <h4 className="mt-4 font-semibold">How we'd shoot this</h4><p className="mt-1">{r.approach}</p>
         {r.items.length > 0 && <><h4 className="mt-4 font-semibold">Close to this in our work</h4><ul className="mt-1">{r.items.map((p) => <li key={p._id}><Link to={`/work/${p.slug}`} preventScrollReset className="inline-flex min-h-8 items-center underline underline-offset-4">{p.title}</Link></li>)}</ul></>}
         <div className="mt-4 flex flex-wrap gap-2"><Button variant="solid" onClick={attach}>Add to my enquiry</Button><Button variant="ghost" onClick={() => { run.reset(); setFiles([]); setLink('') }}>Try others</Button></div>
@@ -54,9 +54,9 @@ export function References({ onDone }: { onDone: () => void }) {
     <form onSubmit={(e) => { e.preventDefault(); run.mutate() }}>
       <p className="text-lg leading-6 font-semibold">Show us a look you like</p><p className="mt-1 mb-3 text-muted">Up to 4 screenshots, or a YouTube link. We break down the light and grade.</p>
       <input id="rf-files" type="file" multiple accept="image/jpeg,image/png,image/webp" className="peer sr-only" onChange={(e) => { setFiles([...files, ...(e.target.files ?? [])].slice(0, 4)); e.target.value = '' }} />
-      <label htmlFor="rf-files" className="meta inline-flex min-h-10 cursor-pointer items-center border border-muted/60 px-4 text-[13px] font-semibold uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-safelight hover:bg-paper hover:text-ink">Choose images</label>
+      <label htmlFor="rf-files" className="meta inline-flex min-h-10 cursor-pointer items-center border border-muted/60 px-4 rounded-full font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-safelight hover:bg-paper hover:text-ink">Choose images</label>
       {files.length > 0 && <ul className="mt-3 grid grid-cols-4 gap-2">{files.map((f, i) => <li key={urls[i]} className="relative"><img src={urls[i]} alt={f.name} className="aspect-video w-full object-cover" /><button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, n) => n !== i))} className="absolute top-0 right-0 size-8 bg-ink">✕</button></li>)}</ul>}
-      <label htmlFor="rf-link" className="meta mt-4 mb-2 block">YOUTUBE LINK <span className="text-muted">optional</span></label><input id="rf-link" type="url" value={link} onChange={(e) => setLink(e.target.value)} className={inputClass} />
+      <label htmlFor="rf-link" className="meta mt-4 mb-2 block">YouTube link <span className="text-muted">optional</span></label><input id="rf-link" type="url" value={link} onChange={(e) => setLink(e.target.value)} className={inputClass} />
       {run.isError && <p role="alert" className="mt-4 border border-bad/60 p-3">{run.error.message}</p>}
       <Button type="submit" variant="solid" className="mt-3" disabled={run.isPending || (!files.length && !link.trim())}>{run.isPending ? 'Looking…' : 'Break it down'}</Button>
     </form>

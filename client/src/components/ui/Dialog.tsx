@@ -31,7 +31,7 @@ export function Dialog({ label, onClose, className = '', children }: { label: st
 }
 
 export const CloseButton = ({ onClose, className = '' }: { onClose: () => void; className?: string }) => (
-  <button type="button" onClick={onClose} className={`meta h-10 px-3 text-muted hover:text-paper ${className}`}>
-    CLOSE <kbd className="ml-1 hidden border border-line px-1 sm:inline">ESC</kbd>
+  <button type="button" onClick={onClose} className={`meta h-11 rounded-full px-4 text-muted hover:text-paper ${className}`}>
+    Close <span aria-hidden className="ml-1">✕</span>
   </button>
 )

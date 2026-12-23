@@ -33,7 +33,7 @@ export function AddOns({ serviceSlug, tier, locationCount, brief, notes, chosen,
       )}
       {shown && (
         <fieldset className="mt-6">
-          <legend className="meta mb-2">ADD TO THIS EXPORT <span className="text-muted">optional</span></legend>
+          <legend className="meta mb-2">Add extras <span className="text-muted">optional</span></legend>
           <div className="border-b border-line">
             {data.items.map((a) => (
               <label key={a.name} className="grid cursor-pointer grid-cols-[auto_1fr_auto] items-start gap-x-4 border-t border-line py-3">

@@ -15,9 +15,9 @@ export function DatePicker({ id, value, onChange, blocked }: { id?: string; valu
   const label = value ? new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : 'Not decided yet'
   return (
     <div className="relative" onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false) } }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
-      <button id={id} type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-11 w-full border border-muted/50 bg-ink px-3 text-left font-mono text-[14px] hover:border-muted">{label}</button>
+      <button id={id} type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="field min-h-11 w-full border border-muted/50 bg-ink px-3 text-left font-mono text-[14px] hover:border-muted">{label}</button>
       {open && (
-        <div className="absolute z-20 mt-1 w-full min-w-72 border border-muted/50 bg-panel p-3">
+        <div className="absolute z-20 mt-1 w-full rounded-2xl min-w-72 border border-muted/50 bg-panel p-3">
           <div className="meta flex items-center justify-between">
             <button type="button" aria-label="Previous month" disabled={iso(view.y, view.m, 1) <= now} onClick={() => move(-1)} className="size-10 disabled:opacity-30">◄</button>
             <span aria-live="polite">{new Date(view.y, view.m).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</span>

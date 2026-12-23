@@ -19,8 +19,8 @@ export function Teaser({ onDone }: { onDone: () => void }) {
   if (concept) {
     return (
       <div>
-        <p className="meta text-muted">A STARTING IDEA, NOT A FINISHED CONCEPT</p><p className="display mt-3 text-3xl leading-[1]">{concept.hook}</p>
-        <ol className="mt-6 border-b border-line">{concept.shots.map((s, i) => <li key={i} className="grid gap-x-4 border-t border-line py-3 sm:grid-cols-[4rem_1fr]"><span className="meta pt-1 text-muted">SH_0{i + 1}</span><div><p className="font-semibold">{s.title}</p><p>{s.description}</p><p className="meta mt-1 text-muted">{s.camera}</p></div></li>)}</ol>
+        <p className="meta text-muted">A starting idea, not a finished concept</p><p className="display mt-3 text-3xl leading-[1]">{concept.hook}</p>
+        <ol className="mt-6 border-b border-line">{concept.shots.map((s, i) => <li key={i} className="grid gap-x-4 border-t border-line py-3 sm:grid-cols-[4rem_1fr]"><span className="meta pt-1 text-muted">Shot {i + 1}</span><div><p className="font-semibold">{s.title}</p><p>{s.description}</p><p className="meta mt-1 text-muted">{s.camera}</p></div></li>)}</ol>
         <Button variant="solid" className="mt-4" onClick={() => { setBrief({ audience: '', deliverables: [], formats: [], timeline: '', rawInput: brand, references: [], ...brief, objective: brief?.objective || `Develop this idea: ${concept.hook}`, shotTypes: concept.shots.map((s) => `${s.title}: ${s.description}`.slice(0, 200)) }); onDone() }}>Get the full treatment</Button>
       </div>
     )

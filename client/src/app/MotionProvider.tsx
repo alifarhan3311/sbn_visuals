@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { useReducedMotion } from '@/hooks/useMediaQuery'
 import { ScrollTrigger } from '@/lib/gsap'
 import { startLenis } from '@/lib/lenis'
-import { measureSequence } from '@/lib/sequence'
+import { measureSequence, readActive } from '@/lib/sequence'
 
 /** Owns smooth scroll and layout measurement for the public site. Reacts live to the OS motion setting. */
 export function MotionProvider({ children }: { children: ReactNode }) {
@@ -26,9 +26,11 @@ export function MotionProvider({ children }: { children: ReactNode }) {
     })
     observer.observe(document.body)
     window.addEventListener('resize', measureSequence)
+    window.addEventListener('scroll', readActive, { passive: true })
     return () => {
       observer.disconnect()
       window.removeEventListener('resize', measureSequence)
+      window.removeEventListener('scroll', readActive)
     }
   }, [])
 

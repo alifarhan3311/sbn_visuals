@@ -32,22 +32,13 @@ const schema = z.object({
 })
 type Values = z.infer<typeof schema>
 
-const LOG = ['Analyzing sequence…', 'Encoding brief…', 'Writing file…']
-
-function RenderLog({ status }: { status: 'pending' | 'success' }) {
-  const [step, setStep] = useState(0)
-  useEffect(() => {
-    const timer = setInterval(() => setStep((s) => Math.min(s + 1, LOG.length - 1)), 500)
-    return () => clearInterval(timer)
-  }, [])
-  const done = status === 'success' && step === LOG.length - 1
+function Sent({ done }: { done: boolean }) {
   const heading = useRef<HTMLParagraphElement>(null)
   useEffect(() => { if (done) heading.current?.focus() }, [done])
   return (
-    <div className="flex min-h-96 flex-col justify-end border border-line bg-ink p-6 font-mono text-[14px]" role="status">
-      {LOG.slice(0, step + 1).map((line, i) => <p key={line} className={i < step || done ? 'text-muted' : ''}>{line}{(i < step || done) && ' done'}</p>)}
-      <div className="my-6 h-1 bg-line"><div className="h-full bg-scope transition-[width] duration-500" style={{ width: `${done ? 100 : (step + 1) * 30}%` }} /></div>
-      {done && <p ref={heading} tabIndex={-1} className="display text-4xl leading-[1] sm:text-5xl">Render complete — we'll reply within 24h</p>}
+    <div className="flex min-h-96 flex-col justify-end rounded-[28px] on-paper p-6 sm:p-10" role="status">
+      <p ref={heading} tabIndex={-1} className="display text-[clamp(2.250rem,5vw,4rem)]">{done ? 'Got it. Talk soon!' : 'Sending…'}</p>
+      {done && <p className="mt-4 text-lg">We reply within 24 hours.</p>}
     </div>
   )
 }
@@ -55,11 +46,11 @@ function RenderLog({ status }: { status: 'pending' | 'success' }) {
 function Direct({ label, value, href, display }: { label: string; value: string; href: string; display?: string }) {
   const { copied, copy } = useCopy()
   return (
-    <div className="meta grid grid-cols-[1fr_auto] items-center gap-x-4 border-t border-line py-3 text-[13px] leading-5">
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 border-t border-line py-4">
       <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="group">
-        <span className="block text-muted">{label}</span><span className="break-words group-hover:underline">{display ?? value}</span>
+        <span className="block text-base text-muted">{label}</span><span className="text-lg leading-6 font-semibold break-words group-hover:underline">{display ?? value}</span>
       </a>
-      <button type="button" onClick={() => void copy(value)} aria-label={`Copy ${label.toLowerCase()}`} className="h-10 w-24 border border-line text-muted hover:text-paper">{copied ? 'COPIED ✓' : 'COPY'}</button>
+      <button type="button" onClick={() => void copy(value)} aria-label={`Copy ${label.toLowerCase()}`} className="min-h-11 rounded-full border border-paper px-4 text-base hover:bg-paper hover:text-ink">{copied ? 'Copied' : 'Copy'}</button>
       <span role="status" className="sr-only">{copied ? `${label} copied` : ''}</span>
     </div>
   )
@@ -96,54 +87,53 @@ export function Export({ children }: { children?: ReactNode }) {
     lastSubmit.current = Date.now()
     send.mutate(v)
   })
-  const mailto = `mailto:${settings?.email ?? ''}?subject=${encodeURIComponent(`Project enquiry: ${watch('projectName') || 'new project'}`)}&body=${encodeURIComponent(watch('message'))}`
+  const mailto = `mailto:${settings?.email ?? ''}?subject=${encodeURIComponent('Project enquiry')}&body=${encodeURIComponent(watch('message'))}`
   const pkg = packages?.find((p) => p.tier === tier)
 
   return (
-    <Section id="export" label="C07_EXPORT" title={['Export', 'your idea']} intro="Set what you know and leave the rest. Sadiq reads every one.">
-      <div className="grid gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-24">
+    <Section id="export" title="Book a shoot" field="on-orange" intro="Tell us what you know and leave the rest. Sadiq reads every one.">
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16">
         <div>
           {children}
-          {send.isPending || send.isSuccess ? <RenderLog status={send.isSuccess ? 'success' : 'pending'} /> : (
-            <form noValidate onSubmit={(e) => void submit(e)} className="border border-line bg-panel p-4 sm:p-6">
+          {send.isPending || send.isSuccess ? <Sent done={send.isSuccess} /> : (
+            <form noValidate onSubmit={(e) => void submit(e)} className="on-paper rounded-[28px] p-5 sm:p-8">
               {(pkg || brief) && (
-                <div className="meta mb-6 flex flex-wrap gap-2">
-                  {pkg && <button type="button" onClick={() => setTier(undefined)} className="min-h-10 border border-muted/60 px-3" aria-label={`Remove ${pkg.name} package`}>PRESET: {pkg.name.toUpperCase()} ✕</button>}
-                  {brief && <button type="button" onClick={() => setBrief(undefined)} className="min-h-10 border border-muted/60 px-3" aria-label="Remove brief">BRIEF ATTACHED ✕</button>}
+                <div className="mb-6 flex flex-wrap gap-2">
+                  {pkg && <button type="button" onClick={() => setTier(undefined)} className="min-h-11 rounded-full on-pink px-4 font-semibold" aria-label={`Remove ${pkg.name} package`}>{pkg.name} package ✕</button>}
+                  {brief && <button type="button" onClick={() => setBrief(undefined)} className="min-h-11 rounded-full on-pink px-4 font-semibold" aria-label="Remove brief">Brief attached ✕</button>}
                 </div>
               )}
               <div className="grid gap-6 sm:grid-cols-2">
-                <Field label="PROJECT NAME" hint="optional">{(p) => <input {...p} {...register('projectName')} maxLength={160} />}</Field>
-                <Field label="YOUR NAME" error={errors.name?.message}>{(p) => <input {...p} {...register('name')} autoComplete="name" />}</Field>
-                <Field label="CODEC" hint="service">{(p) => (
+                <Field label="Your name" error={errors.name?.message}>{(p) => <input {...p} {...register('name')} autoComplete="name" />}</Field>
+                <Field label="Phone or WhatsApp" hint="optional">{(p) => <input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
+                <Field label="Email" error={errors.email?.message}>{(p) => <input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
+                <Field label="What are you planning?">{(p) => (
                   <select {...p} {...register('serviceSlug', { onChange: (e) => setService(e.target.value) })}>
                     <option value="">Not sure yet</option>{services?.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
                   </select>)}
                 </Field>
-                <Field label="BITRATE" hint="budget">{(p) => <select {...p} {...register('budgetRange')}>{BUDGET_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>}</Field>
-                <Field label="SHOOT DATE" hint="optional">{(p) => <Controller control={control} name="shootDate" render={({ field }) => <DatePicker id={p.id} value={field.value} onChange={field.onChange} blocked={availability?.blocked ?? []} />} />}</Field>
-                <Field label="LOCATIONS" error={errors.locationCount?.message}>{(p) => <input {...p} type="number" min={1} max={50} {...register('locationCount', { valueAsNumber: true })} />}</Field>
-                <Field label="DESTINATION" hint="your email" error={errors.email?.message}>{(p) => <input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
-                <Field label="PHONE" hint="optional">{(p) => <input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
-                <Field label="NOTES" hint="optional" className="sm:col-span-2">{(p) => <textarea {...p} rows={5} {...register('message')} />}</Field>
+                <Field label="Shoot date" hint="optional">{(p) => <Controller control={control} name="shootDate" render={({ field }) => <DatePicker id={p.id} value={field.value} onChange={field.onChange} blocked={availability?.blocked ?? []} />} />}</Field>
+                <Field label="Budget">{(p) => <select {...p} {...register('budgetRange')}>{BUDGET_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>}</Field>
+                <Field label="How many locations?" error={errors.locationCount?.message}>{(p) => <input {...p} type="number" min={1} max={50} {...register('locationCount', { valueAsNumber: true })} />}</Field>
+                <Field label="Tell us more" hint="optional" className="sm:col-span-2">{(p) => <textarea {...p} rows={5} {...register('message')} />}</Field>
               </div>
               <div aria-hidden className="absolute -left-[9999px]"><label>Website<input tabIndex={-1} autoComplete="off" {...register('website')} /></label></div>
               {picked && <AddOns serviceSlug={picked} tier={tier} locationCount={Number(locations) || 1} brief={brief} notes={watch('message')} chosen={addOns} onChange={setAddOns} onUpgrade={setTier} />}
               {send.isError && (
-                <p role="alert" className="mt-6 border border-bad/60 p-4">{(send.error as ApiError).message} You can also <a className="underline" href={mailto}>email us directly</a>.</p>
+                <p role="alert" className="mt-6 rounded-2xl border border-bad/60 p-4">{(send.error as ApiError).message} You can also <a className="underline" href={mailto}>email us directly</a>.</p>
               )}
-              <Button type="submit" variant="primary" className="mt-6 min-h-14 w-full text-base">Start render</Button>
+              <Button type="submit" variant="primary" className="mt-6 min-h-14 w-full text-base">Send</Button>
             </form>
           )}
         </div>
         <div>
-          <h3 className="display text-4xl">Direct lines</h3>
+          <h3 className="text-2xl font-bold">Or reach us directly</h3>
           {settings && (
             <div className="mt-6 border-b border-line">
-              <Direct label="PHONE" value={settings.phone} href={`tel:+${settings.whatsapp}`} />
-              <Direct label="WHATSAPP" value={`https://wa.me/${settings.whatsapp}`} display="Message on WhatsApp" href={`https://wa.me/${settings.whatsapp}`} />
-              <Direct label="EMAIL" value={settings.email} href={`mailto:${settings.email}`} />
-              <Direct label="ADDRESS" value={settings.address} href={settings.mapsUrl} />
+              <Direct label="Phone" value={settings.phone} href={`tel:+${settings.whatsapp}`} />
+              <Direct label="WhatsApp" value={`https://wa.me/${settings.whatsapp}`} display="Message on WhatsApp" href={`https://wa.me/${settings.whatsapp}`} />
+              <Direct label="Email" value={settings.email} href={`mailto:${settings.email}`} />
+              <Direct label="Address" value={settings.address} href={settings.mapsUrl} />
             </div>
           )}
         </div>

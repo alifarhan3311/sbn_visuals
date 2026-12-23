@@ -38,6 +38,8 @@ Sign in at `/admin`. Nothing on the site changes until you press Save or Publish
 3. Press **Save**. It is still a draft that only you can see.
 4. Press **Publish**. Drag rows in the list to change the order on the site.
 
+The first project in the list gets the biggest tile, so put your strongest film there. Choose the type **Reel**, or only the 9:16 format, and the project moves to the Reels section.
+
 Delete the demo projects once you have real ones. Name a client only if they agreed to it.
 
 ### Change the hero pictures and the gallery

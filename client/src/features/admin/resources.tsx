@@ -49,12 +49,12 @@ export const projects: Resource = {
 
 const slugOptions = { key: 'serviceSlugs', label: 'Suggest for services', hint: 'addresses, comma between', type: 'tags' } as const
 export const services: Resource = {
-  path: 'services', title: 'Services', singular: 'service', reorder: true, name: (s) => s.name, empty: { name: '', slug: '', deliverables: [], params: [], margin: 'normal', isActive: true },
+  path: 'services', title: 'Services', singular: 'service', reorder: true, name: (s) => s.name, empty: { name: '', slug: '', deliverables: [], margin: 'normal', isActive: true },
   columns: [{ label: 'Name', render: (s) => s.name }, { label: 'Turnaround', render: (s) => s.turnaround ?? '—' }, { label: 'Margin', render: (s) => <span className="meta">{s.margin}</span> }, active],
   fields: [
     { key: 'name', label: 'Name', type: 'text' }, { key: 'slug', label: 'Address', hint: 'e.g. brand-films', type: 'slug' }, { key: 'blurb', label: 'One line', type: 'textarea', rows: 2 }, { key: 'deliverables', label: 'What they get', hint: 'one per line', type: 'lines' }, { key: 'turnaround', label: 'Turnaround', type: 'text' },
     { key: 'margin', label: 'Margin', hint: 'for lead score only', type: 'select', options: [['low', 'Low'], ['normal', 'Normal'], ['high', 'High']] },
-    { key: 'params', label: 'Knobs on the rack', type: 'repeat', add: 'Add knob', empty: { label: '', value: 50 }, fields: [{ key: 'label', label: 'Label', type: 'text' }, { key: 'value', label: 'Value 0-100', type: 'number', min: 0, max: 100 }] }, activeField,
+    activeField,
   ],
 }
 export const packages: Resource = {

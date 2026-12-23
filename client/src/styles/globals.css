@@ -11,8 +11,10 @@
   --scope: #26e0b4;
   --warn: #ffb300;
   --bad: #ff4d5e;
-  --hud-h: 48px;
-  --timeline-h: 64px;
+  --night: #0b0910;
+  --snow: #ffffff;
+  --pink: #ff6fb5;
+  --tabs-h: 0px;
 }
 
 @theme inline {
@@ -26,6 +28,9 @@
   --color-scope: var(--scope);
   --color-warn: var(--warn);
   --color-bad: var(--bad);
+  --color-night: var(--night);
+  --color-snow: var(--snow);
+  --color-pink: var(--pink);
   --color-transparent: transparent;
   --color-current: currentColor;
   --font-sans: 'Archivo', 'Arial Narrow', Arial, sans-serif;
@@ -62,38 +67,39 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── decorative layers ─────────────────────────────────── */
-.hairline-grid {
-  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.04;
-  background:
-    linear-gradient(to right, var(--paper) 1px, transparent 1px) 0 0 / 96px 96px,
-    linear-gradient(to bottom, var(--paper) 1px, transparent 1px) 0 0 / 96px 96px;
-}
-.baseline-grid {
-  position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.25;
-  background: linear-gradient(to bottom, var(--scope) 1px, transparent 1px) 0 0 / 100% 8px;
-}
-.grain {
-  position: fixed; inset: -128px; z-index: 60; pointer-events: none; opacity: 0.03;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 0.8s steps(1) infinite;
-}
-@keyframes grain {
-  0% { transform: translate(0, 0); } 17% { transform: translate(-64px, 40px); } 33% { transform: translate(48px, -72px); }
-  50% { transform: translate(-32px, -56px); } 67% { transform: translate(80px, 24px); } 83% { transform: translate(-88px, 64px); }
-}
-@keyframes rec { 50% { opacity: 0.15; } }
-.rec-dot { animation: rec 1.2s steps(1) infinite; }
-
 /* MEDIA OFFLINE: what an editor shows when a clip has no footage */
 .hatch { background: repeating-linear-gradient(135deg, var(--panel) 0 12px, #121519 12px 24px); }
 
-/* ── playhead cursor ───────────────────────────────────── */
-html.has-playhead-cursor, html.has-playhead-cursor *:not(input, textarea, select) { cursor: none; }
-/* Dialogs sit in the top layer, above the custom cursor. */
-html.has-playhead-cursor dialog, html.has-playhead-cursor dialog *:not(input, button, a) { cursor: auto; }
-html.has-playhead-cursor dialog :is(button, a) { cursor: pointer; }
+/* ── public site ───────────────────────────────────────────
+   Dark for the work, flat colour for everything around it. A field changes the tokens,
+   so whatever sits inside it (forms, cards, buttons) follows. The admin panel and the
+   client portal keep the plain tool look above. */
+.site {
+  --ink: var(--night); --panel: #17141d; --line: #2c2834; --paper: #ffffff; --muted: #a9a3b3;
+  background: var(--ink); color: var(--paper); font-size: 17px; line-height: 1.55;
+}
+.on-paper { --ink: #ffffff; --panel: #f4f1f6; --line: #dfd9e4; --paper: #0b0910; --muted: #625b6c; --scope: #00745a; --bad: #c8102e; }
+.on-pink { --ink: #ff6fb5; --panel: #ff8dc5; --line: #d94a90; --paper: #0b0910; --muted: #47102b; }
+.on-orange { --ink: #ff5a1f; --panel: #ff7a49; --line: #cf3d08; --paper: #0b0910; --muted: #3a1002; }
+:is(.on-paper, .on-pink, .on-orange) { background: var(--ink); color: var(--paper); }
+:is(.on-pink, .on-orange) :focus-visible { outline-color: var(--paper); }
 
+.site .display { font-stretch: 125%; font-weight: 800; text-transform: none; letter-spacing: -0.05em; line-height: 1; }
+.site .meta { font-family: var(--font-sans); font-size: 15px; line-height: 20px; }
+.site .btn { font-family: var(--font-sans); font-size: 16px; text-transform: none; border-radius: 99px; min-height: 48px; padding-inline: 22px; }
+.site :is(input:not([type='checkbox'], [type='range']), select, textarea, .field) { font-family: var(--font-sans); font-size: 16px; border-radius: 14px; min-height: 50px; padding-inline: 16px; }
+.site dialog { border-radius: 24px; }
+.site dialog.full { border-radius: 0; }
+.no-bar { scrollbar-width: none; }
+
+/* Stories: one bar per picture, filled while it is up. */
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes drift { to { transform: scale(1.09); } }
+.story-fill { animation: fill 6s linear both; }
+.story-drift { animation: drift 9s ease-out both; }
+.is-paused :is(.story-fill, .story-drift) { animation-play-state: paused; }
+
+@media (max-width: 767px) { :root { --tabs-h: 68px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

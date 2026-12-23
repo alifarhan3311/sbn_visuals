@@ -75,7 +75,7 @@ function NextStep({ action, question, onClose }: { action: Action; question: str
   const whatsapp = <a className={buttonClass('outline', 'mt-3')} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', { meta: { from: 'concierge' } })} href={`https://wa.me/${settings?.whatsapp}?text=${encodeURIComponent(`Salam, SBN Visuals. ${question}`.slice(0, 500))}`}>Continue on WhatsApp</a>
   if (action === 'whatsapp') return whatsapp
   if (action === 'brief') return <Button className="mt-3" onClick={() => go(true)}>Build a brief</Button>
-  if (action === 'book') return <div className="mt-3"><label htmlFor="cg-date" className="meta mb-2 block">PICK A SHOOT DATE</label><DatePicker id="cg-date" value={day} onChange={setDay} blocked={availability?.blocked ?? []} />{day && <Button variant="solid" className="mt-2" onClick={() => { setDate(day); go(false) }}>Ask for {shortDate(day)}</Button>}</div>
+  if (action === 'book') return <div className="mt-3"><label htmlFor="cg-date" className="meta mb-2 block">Pick a shoot date</label><DatePicker id="cg-date" value={day} onChange={setDay} blocked={availability?.blocked ?? []} />{day && <Button variant="solid" className="mt-2" onClick={() => { setDate(day); go(false) }}>Ask for {shortDate(day)}</Button>}</div>
   return <><LeaveQuestion question={question} />{whatsapp}</>
 }
 

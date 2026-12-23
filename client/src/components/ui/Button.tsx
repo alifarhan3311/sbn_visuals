@@ -1,9 +1,9 @@
 import type { ButtonHTMLAttributes, AnchorHTMLAttributes } from 'react'
 
-const base = 'meta inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase whitespace-nowrap transition-colors disabled:opacity-50'
+const base = 'btn meta inline-flex min-h-10 items-center justify-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase whitespace-nowrap transition-colors disabled:opacity-50'
 const variants = {
   /** The one hot button. At most one per viewport. Ink text: paper on safelight fails contrast. */
-  primary: 'bg-safelight text-ink hover:bg-paper',
+  primary: 'bg-safelight text-night hover:bg-paper hover:text-ink',
   solid: 'bg-paper text-ink hover:bg-muted',
   outline: 'border border-muted/60 text-paper hover:border-paper hover:bg-paper hover:text-ink',
   ghost: 'text-muted hover:text-paper',

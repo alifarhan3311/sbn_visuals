@@ -30,9 +30,9 @@ const PROJECTS = [
   { file: 'wedding-bride', title: 'The bride', type: 'wedding', seconds: 4, alt: 'A bride under her veil, in black and white', tags: ['wedding', 'bridal', 'portrait', 'black and white'], stills: ['still-bride-1', 'still-bride-2', 'still-bride-3'] },
   { file: 'corporate-evening', title: 'Corporate evening', type: 'corporate', seconds: 6, alt: 'A hall full of guests in front of a stage', tags: ['corporate', 'gala', 'evening'], stills: ['still-seminar-2', 'still-conference-1'] },
   { file: 'wedding-couple', title: 'Couple shoot', type: 'wedding', seconds: 5, alt: 'A couple walking through a garden', tags: ['wedding', 'couple', 'outdoor'], stills: ['still-couple-1', 'still-couple-2', 'still-couple-3'] },
-  { file: 'wedding-dance-v', title: 'First entry, vertical', type: 'vertical', seconds: 7, alt: 'A couple standing in low fog under hanging flowers', tags: ['reels', 'vertical', 'wedding'], stills: [], featured: true },
-  { file: 'corporate-applause-v', title: 'Applause, vertical', type: 'vertical', seconds: 5, alt: 'An audience clapping', tags: ['reels', 'vertical', 'corporate'], stills: [] },
-  { file: 'wedding-decor-v', title: 'Decor details, vertical', type: 'vertical', seconds: 5, alt: 'A crystal hanging from the wedding decor', tags: ['reels', 'vertical', 'wedding', 'decor'], stills: [] },
+  { file: 'wedding-dance-v', title: 'First entry', type: 'vertical', seconds: 7, alt: 'A couple standing in low fog under hanging flowers', tags: ['reels', 'vertical', 'wedding'], stills: [], featured: true },
+  { file: 'corporate-applause-v', title: 'Applause', type: 'vertical', seconds: 5, alt: 'An audience clapping', tags: ['reels', 'vertical', 'corporate'], stills: [] },
+  { file: 'wedding-decor-v', title: 'Decor details', type: 'vertical', seconds: 5, alt: 'A crystal hanging from the wedding decor', tags: ['reels', 'vertical', 'wedding', 'decor'], stills: [] },
 ] as const
 
 const GALLERY = {
@@ -93,6 +93,8 @@ export async function addDemoContent() {
  * once those are gone, so it never touches a site whose demo entries were already replaced or removed.
  */
 export async function refreshOldDemo() {
+  // The reels were first published with ", vertical" in their titles, which the reels section now makes plain.
+  for (const p of PROJECTS.filter((x) => x.type === 'vertical')) await Project.updateOne({ slug: `demo-${p.file}`, isPlaceholder: true, title: `${p.title}, vertical` }, { title: p.title })
   if (!(await Project.countDocuments(oldProjects))) return false
   await addDemoContent()
   // Last, so a start that fails halfway is picked up by the next one. Soft delete: the admin panel can restore them.

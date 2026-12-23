@@ -11,7 +11,7 @@ import { useExport } from '../site/exportStore'
 
 interface Question { question: string; suggestions: string[]; number: number; of: number }
 interface Result { brief: Brief; serviceSlug: string | null; locationCount: number; package: { name: string; tier: 1 | 2 | 3; startingPricePKR: number; isPlaceholderPricing: boolean } | null }
-const LABEL: Record<string, string> = { objective: 'GOAL', audience: 'AUDIENCE', deliverables: 'DELIVERABLES', formats: 'FORMATS', shotTypes: 'SHOTS', references: 'REFERENCES', timeline: 'TIMELINE' }
+const LABEL: Record<string, string> = { objective: 'Goal', audience: 'Audience', deliverables: 'Deliverables', formats: 'Formats', shotTypes: 'Shots', references: 'References', timeline: 'Timeline' }
 const MAX_SECONDS = 90
 
 /** Voice note, 90 seconds at most. The recording goes to the server for transcription and is not stored. */
@@ -51,7 +51,7 @@ function VoiceButton({ onText, onError }: { onText: (text: string) => void; onEr
       setState('recording')
     } catch { onError('The microphone is blocked. Allow it in your browser, or type instead.') }
   }
-  return <Button disabled={state === 'reading'} aria-pressed={state === 'recording'} onClick={() => (state === 'recording' ? recorder.current?.stop() : void start())}>{state === 'idle' ? 'Record voice note' : state === 'recording' ? `■ Stop, ${left}s left` : 'Listening back…'}</Button>
+  return <Button disabled={state === 'reading'} aria-pressed={state === 'recording'} onClick={() => (state === 'recording' ? recorder.current?.stop() : void start())}>{state === 'idle' ? 'Record voice note' : state === 'recording' ? `Stop, ${left}s left` : 'Listening back…'}</Button>
 }
 
 export function BriefBuilder({ onDone }: { onDone: () => void }) {
@@ -107,7 +107,7 @@ export function BriefBuilder({ onDone }: { onDone: () => void }) {
       )}
       {question && (
         <div ref={panel} tabIndex={-1} className="outline-none">
-          <p className="meta text-muted">QUESTION {question.number} OF UP TO {question.of}</p><p className="mt-1 text-lg leading-6 font-semibold">{question.question}</p>
+          <p className="meta text-muted">Question {question.number} of up to {question.of}</p><p className="mt-1 text-lg leading-6 font-semibold">{question.question}</p>
           <div className="mt-3 flex flex-wrap gap-2">{question.suggestions.map((s) => <button key={s} type="button" onClick={() => answer(s)} className="min-h-10 border border-muted/60 px-3 hover:bg-paper hover:text-ink">{s}</button>)}</div>
           <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); answer(reply) }}><input aria-label="Your answer" maxLength={600} value={reply} onChange={(e) => setReply(e.target.value)} className={inputClass} /><Button type="submit" variant="solid">{reply.trim() ? 'Next' : 'Skip'}</Button></form>
         </div>

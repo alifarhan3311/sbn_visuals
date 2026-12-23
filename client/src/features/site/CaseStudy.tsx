@@ -1,23 +1,31 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ButtonLink } from '@/components/ui/Button'
 import { CloseButton, Dialog } from '@/components/ui/Dialog'
 import { GradeSlider } from '@/components/work/GradeSlider'
 import { Player } from '@/components/work/Player'
+import { GUTTER } from '@/components/ui/Section'
+import { useProjects } from '@/hooks/useSite'
 import { MediaOffline } from '@/components/work/Frame'
 import { track } from '@/lib/analytics'
 import { api, ApiError } from '@/lib/api'
+import { goToClip } from '@/lib/sequence'
 import { TYPE_LABEL } from '@/lib/labels'
 import type { Project } from '@/types/api'
 import { absoluteUrl, Seo } from './Seo'
-import { StarButton } from './sections/Work'
+import { ProjectCard, StarButton } from './sections/Work'
 
 /** Full-bleed overlay at /work/:slug, so every case study has its own address. */
 export function CaseStudy() {
   const { slug = '' } = useParams()
   const navigate = useNavigate()
   const { data: p, error } = useQuery({ queryKey: ['public', 'project', slug], queryFn: () => api.get<Project>(`/public/projects/${encodeURIComponent(slug)}`) })
+  const { data: all } = useProjects()
+  const rest = (all?.items ?? []).filter((x) => x.slug !== slug)
+  const more = [...rest.filter((x) => x.type === p?.type), ...rest.filter((x) => x.type !== p?.type)].slice(0, 3)
+  const top = useRef<HTMLDivElement>(null)
+  useEffect(() => { top.current?.closest('dialog')?.scrollTo(0, 0) }, [slug])
   const close = () => navigate('/', { preventScrollReset: true })
 
   useEffect(() => {
@@ -25,22 +33,22 @@ export function CaseStudy() {
   }, [p])
 
   return (
-    <Dialog label={p?.title ?? 'Case study'} onClose={close} className="h-dvh w-screen">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-panel pl-4 sm:pl-6">
-        <p className="meta truncate text-muted">{p ? `${TYPE_LABEL[p.type]} · ${p.year ?? ''}${p.isPlaceholder ? ' · DEMO ENTRY' : ''}` : 'CASE STUDY'}</p>
+    <Dialog label={p?.title ?? 'Case study'} onClose={close} className="full h-dvh w-screen">
+      <div ref={top} className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-panel pl-4 sm:pl-6">
+        <p className="meta truncate text-muted">{p ? `${TYPE_LABEL[p.type]} · ${p.year ?? ''}${p.isPlaceholder ? ' · Demo' : ''}` : 'Project'}</p>
         <div className="flex items-center">{p && <StarButton project={p} />}<CloseButton onClose={close} /></div>
       </div>
       {error && (
         <div className="grid min-h-[70dvh] place-items-center p-6 text-center">
           <div>
-            <p className="display text-5xl">{(error as ApiError).status === 404 ? 'Clip not found' : 'Clip did not load'}</p>
+            <p className="display text-5xl">{(error as ApiError).status === 404 ? 'Project not found' : 'This did not load'}</p>
             <button type="button" onClick={close} className="meta mt-6 h-10 underline">Back to the work</button>
           </div>
         </div>
       )}
-      {!p && !error && <MediaOffline className="m-6 aspect-video" label="LOADING CLIP…" />}
+      {!p && !error && <MediaOffline className="m-6 aspect-video" label="Loading…" />}
       {p && (
-        <article>
+        <article key={p._id}>
           <Seo
             title={p.seo?.title || `${p.title} | SBN Visuals`} description={p.seo?.description || p.summary} path={`/work/${p.slug}`} noindex={p.isPlaceholder}
             image={p.seo?.ogImage?.url ?? p.cover?.posterUrl ?? p.reel?.posterUrl}
@@ -50,29 +58,34 @@ export function CaseStudy() {
               duration: p.durationSeconds ? `PT${Math.round(p.durationSeconds)}S` : undefined,
             } : undefined}
           />
-          <Player media={p.reel ?? p.cover} title={p.title} autoPlay className="h-[72dvh]" />
-          <div className="mx-auto grid max-w-[1400px] gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[2fr_1fr] lg:px-12">
+          <Player media={p.reel ?? p.cover} title={p.title} autoPlay className="h-[76dvh]" />
+          <div className={`mx-auto grid max-w-[1520px] gap-10 py-12 lg:grid-cols-[2fr_1fr] lg:gap-16 lg:py-16 ${GUTTER}`}>
             <div>
-              <h2 className="display text-[clamp(2.75rem,7vw,6rem)]">{p.title}</h2>
-              {p.summary && <p className="mt-6 max-w-[54ch] text-xl leading-8">{p.summary}</p>}
-              {p.brief && <><h3 className="meta mt-10 text-muted">BRIEF</h3><p className="mt-2 max-w-[62ch]">{p.brief}</p></>}
+              <h2 className="display text-[clamp(2.250rem,6vw,5rem)]">{p.title}</h2>
+              {p.summary && <p className="mt-5 max-w-[54ch] text-xl leading-8">{p.summary}</p>}
+              {p.brief && <p className="mt-4 max-w-[62ch] text-muted">{p.brief}</p>}
+              <ButtonLink href="/#export" onClick={(e) => { e.preventDefault(); close(); setTimeout(() => goToClip('export'), 60) }} variant="primary" className="mt-8">Book one like this</ButtonLink>
             </div>
-            <dl className="meta grid content-start gap-y-3 border-t border-line pt-4">
-              {([['CLIENT', p.clientName], ['ROLE', p.role.join(', ')], ['FORMATS', p.aspectRatios.join(' / ')]] as const).filter(([, v]) => v).map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[6rem_1fr] gap-4"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
+            <dl className="grid content-start gap-y-3">
+              {([['Client', p.clientName], ['Role', p.role.join(', ')], ['Format', p.aspectRatios.join(', ')], ...p.credits.map((c) => [c.role, c.name] as const)] as const).filter(([, v]) => v).map(([k, v]) => (
+                <div key={`${k}${v}`} className="grid grid-cols-[8rem_1fr] gap-4 border-t border-line pt-3"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
               ))}
-              {p.credits.map((c) => <div key={c.name + c.role} className="grid grid-cols-[6rem_1fr] gap-4"><dt className="text-muted uppercase">{c.role.split(' / ')[0]}</dt><dd>{c.name}</dd></div>)}
             </dl>
           </div>
-          {p.grade?.before?.url && p.grade.after?.url && (
-            <div className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-6 lg:px-12"><h3 className="display mb-6 text-4xl">The grade</h3><GradeSlider before={p.grade.before} after={p.grade.after} /></div>
-          )}
           {p.stills.length > 0 && (
-            <ul aria-label="Stills" className="flex snap-x gap-3 overflow-x-auto px-4 pb-16 sm:px-6 lg:px-12" tabIndex={0}>
-              {p.stills.map((s) => <li key={s._id} className="shrink-0 snap-start"><img src={s.url} alt={s.alt ?? ''} width={s.width} height={s.height} loading="lazy" className="h-[min(60vh,420px)] w-auto max-w-[86vw] object-cover" /></li>)}
+            <ul aria-label="Photos" className={`mx-auto max-w-[1520px] columns-1 gap-4 pb-12 sm:columns-2 ${p.stills.length > 2 && p.stills.length !== 4 ? 'lg:columns-3' : ''} ${GUTTER}`}>
+              {p.stills.map((s) => <li key={s._id} className="mb-4 break-inside-avoid"><img src={s.url} alt={s.alt ?? ''} width={s.width} height={s.height} loading="lazy" className="h-auto w-full rounded-3xl" /></li>)}
             </ul>
           )}
-          <div className="border-t border-line px-4 py-16 text-center sm:px-6"><ButtonLink href="/#export" variant="solid">Start a project like this</ButtonLink></div>
+          {p.grade?.before?.url && p.grade.after?.url && (
+            <div className={`mx-auto max-w-[1520px] pb-16 ${GUTTER}`}><h3 className="display mb-6 text-[clamp(1.750rem,4vw,3rem)]">Before and after colour</h3><GradeSlider before={p.grade.before} after={p.grade.after} /></div>
+          )}
+          {more.length > 0 && (
+            <div className="on-pink py-16"><div className={`mx-auto max-w-[1520px] ${GUTTER}`}>
+              <h3 className="display mb-6 text-[clamp(1.750rem,4vw,3rem)]">Watch next</h3>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{more.map((m, i) => <div key={m._id} className={i === 2 ? 'max-lg:hidden' : ''}><ProjectCard project={m} ratio="16:9" /></div>)}</div>
+            </div></div>
+          )}
         </article>
       )}
     </Dialog>
