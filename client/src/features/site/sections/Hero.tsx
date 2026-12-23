@@ -47,7 +47,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
   }, [slide, count, still, open])
 
   return (
-    <section id="hero" data-clip tabIndex={-1} aria-label="SBN Visuals" className={`relative flex h-[calc(100svh-var(--tabs-h))] min-h-[560px] flex-col justify-end overflow-hidden bg-panel ${paused || open ? 'is-paused' : ''}`}>
+    <section id="hero" data-clip tabIndex={-1} aria-label="SBN Visuals" className={`relative flex h-[calc(100svh-var(--tabs-h))] min-h-[440px] flex-col justify-end overflow-hidden bg-panel ${paused || open ? 'is-paused' : ''}`}>
       {slides.map((m, i) => (
         <img key={m._id} src={i === 0 || (i <= far && !reduced) || i === slide ? m.url : undefined} alt="" {...(i === 0 && { fetchpriority: 'high' })}
           className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${i === slide ? `opacity-100 ${reduced ? '' : 'story-drift'}` : 'opacity-0'}`} />
@@ -63,18 +63,18 @@ export function Hero({ onStart }: { onStart: () => void }) {
         </>
       )}
 
-      <div className={`pointer-events-none relative w-full pb-8 lg:pb-12 [&_a]:pointer-events-auto [&_button]:pointer-events-auto ${GUTTER}`}>
+      <div className={`pointer-events-none relative w-full pb-[min(48px,4svh)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto ${GUTTER}`}>
         <div className="mx-auto max-w-[1520px]">
           {intent && <p className="mb-4 text-base">{ADAPTED[intent].notice} <button type="button" onClick={reset} className="min-h-10 underline underline-offset-4">Show everything</button></p>}
-          <h1 className="display text-[clamp(2.75rem,9.200vw,9.500rem)] leading-[0.95]">
+          <h1 className="display text-[clamp(2.75rem,min(9.2vw,17svh),9.5rem)] leading-[0.95]">
             <span className="block">We shoot, </span><span className="block">cut and grade.</span>
           </h1>
-          <p className="mt-5 max-w-[40ch] text-lg leading-7 sm:text-xl">Weddings, corporate events, brand films and reels. Made in Karachi.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <p className="mt-[min(20px,2.5svh)] max-w-[40ch] text-lg leading-7 sm:text-xl">Weddings, corporate events, brand films and reels. Made in Karachi.</p>
+          <div className="mt-[min(24px,3svh)] flex flex-wrap items-center gap-3">
             <Button variant="primary" onClick={onStart}>{intent ? ADAPTED[intent].cta : 'Book a shoot'}</Button>
             <button type="button" disabled={!settings?.showreel} onClick={() => { setOpen(true); track('reel_play') }} className={buttonClass('solid')}><Icon name="play" />Watch showreel</button>
           </div>
-          <div className="mt-6 flex min-h-11 items-center gap-4">
+          <div className="mt-[min(24px,2svh)] flex min-h-11 items-center gap-4">
             {count > 1 && (
               <div role="group" aria-label="Pictures" className="flex max-w-md flex-1 gap-1.5">
                 {slides.map((m, i) => (
@@ -87,7 +87,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
               </div>
             )}
             {!reduced && <button type="button" onClick={toggle} aria-label={paused ? 'Play moving pictures and videos' : 'Pause moving pictures and videos'} className="grid size-11 place-items-center rounded-full bg-night/60 hover:bg-night"><Icon name={paused ? 'play' : 'pause'} /></button>}
-            {(slides[0] ?? reel)?.url?.startsWith('/demo/') && <p className="ml-auto text-sm">Demo pictures</p>}
+            {(slides[0] ?? reel)?.url?.startsWith('/demo/') && <p className="text-sm">Demo pictures</p>}
           </div>
         </div>
       </div>
