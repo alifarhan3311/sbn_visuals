@@ -118,7 +118,7 @@ export function Statement() {
     <div>
       <div ref={box} className={reduced ? 'h-svh' : 'h-[230svh]'} style={{ '--open': 1 } as CSSProperties}>
         <div className="sticky top-0 h-svh overflow-hidden">
-          <div className="opening absolute inset-0"><Thumb media={reel} auto className="size-full"><div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/75 via-ink/15 to-ink/80" /></Thumb></div>
+          <div className="opening absolute inset-0">{s ? <Thumb media={reel} auto className="size-full"><div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/75 via-ink/15 to-ink/80" /></Thumb> : <div className="grid size-full place-items-center bg-panel text-muted">Loading the film</div>}</div>
           <div aria-hidden className="opening-marks ticks absolute" />
           <div className={`relative flex h-full flex-col justify-between pt-24 pb-10 ${GUTTER}`}>
             <h2 className="contents">
