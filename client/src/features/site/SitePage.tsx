@@ -39,7 +39,7 @@ function Footer() {
             <li><a href="#hero" onClick={go('hero')} className="link bracket">Back to top</a></li>
           </ul>
         </div>
-        <p className="display mt-10 text-[min(24.5vw,27rem)] leading-[0.8] whitespace-nowrap">SBN Visuals</p>
+        <p className="wordmark display mt-10 text-[min(24.5vw,27rem)] leading-[0.8] whitespace-nowrap">SBN Visuals</p>
       </div>
     </footer>
   )

@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { DatePicker } from '@/components/forms/DatePicker'
 import { Field } from '@/components/forms/Field'
 import { Button } from '@/components/ui/Button'
+import { Lines } from '@/components/ui/Reveal'
 import { GUTTER, Section } from '@/components/ui/Section'
 import { useCopy } from '@/hooks/useCopy'
 import { useAvailability, usePackages, useServices, useSettings } from '@/hooks/useSite'
@@ -46,7 +47,7 @@ function Sent({ done }: { done: boolean }) {
 function Direct({ label, value, href, display }: { label: string; value: string; href: string; display?: string }) {
   const { copied, copy } = useCopy()
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 border-t border-line py-4">
+    <div className="rule-x grid grid-cols-[1fr_auto] items-center gap-x-4 py-4">
       <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="group">
         <span className="block text-base text-muted">{label}</span><span className="text-lg leading-6 break-words group-hover:underline">{display ?? value}</span>
       </a>
@@ -93,7 +94,7 @@ export function Export({ children }: { children?: ReactNode }) {
   return (
     <Section
       id="export" title="Book a shoot" intro="Tell us what you know and leave the rest. Sadiq reads every one."
-      bleed={<div className={`${GUTTER} pt-6 pb-20 text-center lg:pb-28`}><p className="display text-[clamp(1.75rem,3.4vw,3.5rem)]">You have a date.</p><p className="display text-[clamp(5rem,15vw,17rem)] leading-[0.85]">Let’s film it.</p></div>}
+      bleed={<div className={`${GUTTER} pt-6 pb-20 text-center lg:pb-28`}><p className="rise display text-[clamp(1.75rem,3.4vw,3.5rem)]">You have a date.</p><p className="grows display text-[clamp(5rem,15vw,17rem)] leading-[0.85]">Let’s film it.</p></div>}
     >
       <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-16">
         <div>
@@ -106,7 +107,7 @@ export function Export({ children }: { children?: ReactNode }) {
                   {brief && <button type="button" onClick={() => setBrief(undefined)} className="bracket min-h-11 text-safelight" aria-label="Remove brief">Brief attached ✕</button>}
                 </div>
               )}
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="fields grid gap-6 sm:grid-cols-2">
                 <Field label="Your name" error={errors.name?.message}>{(p) => <input {...p} {...register('name')} autoComplete="name" />}</Field>
                 <Field label="Phone or WhatsApp" hint="optional">{(p) => <input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
                 <Field label="Email" error={errors.email?.message}>{(p) => <input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
@@ -130,7 +131,7 @@ export function Export({ children }: { children?: ReactNode }) {
           )}
         </div>
         <div>
-          <h3 className="display text-4xl">Or reach us directly</h3>
+          <Lines as="h3" lines={['Or reach us directly']} className="text-4xl" />
           {settings && (
             <div className="mt-6 border-b border-line">
               <Direct label="Phone" value={settings.phone} href={`tel:+${settings.whatsapp}`} />

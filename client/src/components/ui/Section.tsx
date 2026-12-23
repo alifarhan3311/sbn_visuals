@@ -13,9 +13,9 @@ export function Section({ id, title, intro, aside, bleed, children }: { id: stri
           <span aria-hidden className="part text-lg text-muted lg:pt-2" />
           <div>
             <div id={`${id}-title`}><Lines lines={[title]} className="text-[clamp(3.5rem,8.5vw,9rem)]" /></div>
-            {intro && <p className="mt-2 max-w-[52ch] text-muted">{intro}</p>}
+            {intro && <p className="rise mt-2 max-w-[52ch] text-muted">{intro}</p>}
           </div>
-          {aside && <div className="self-end">{aside}</div>}
+          {aside && <div className="rise self-end">{aside}</div>}
         </header>
       </div>
       {bleed}

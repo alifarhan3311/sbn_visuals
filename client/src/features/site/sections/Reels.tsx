@@ -24,9 +24,9 @@ export function Reels() {
       id="reels" title="Reels" intro="Shot tall, for your phone. Tap one to watch it full screen."
       aside={reels.length > 4 && <div className="hidden gap-2 md:flex"><button type="button" aria-label="Earlier reels" onClick={() => slide(-1)} className="grid size-12 place-items-center border border-line hover:bg-paper hover:text-ink"><Icon name="left" /></button><button type="button" aria-label="More reels" onClick={() => slide(1)} className="grid size-12 place-items-center border border-line hover:bg-paper hover:text-ink"><Icon name="right" /></button></div>}
     >
-      <ul ref={row} className="no-bar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:-mx-6 sm:px-6 md:mx-0 md:justify-[safe_center] md:gap-4 md:px-0">
+      <ul ref={row} className="row-view stagger no-bar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:-mx-6 sm:px-6 md:mx-0 md:justify-[safe_center] md:gap-4 md:px-0">
         {reels.map((p, i) => (
-          <li key={p._id} className="w-[76vw] max-w-[380px] shrink-0 snap-center md:w-auto md:max-w-[460px] md:min-w-[260px] md:flex-1 md:snap-start">
+          <li key={p._id} className="opens w-[76vw] max-w-[380px] shrink-0 snap-center md:w-auto md:max-w-[460px] md:min-w-[260px] md:flex-1 md:snap-start">
             <button type="button" onClick={() => setOpen(i)} className="block w-full text-left">
               <Thumb media={p.reel ?? p.cover} auto className="ticks aspect-[9/16]">
                 <div aria-hidden className="absolute inset-0 bg-linear-to-t from-night/80 via-transparent to-transparent" />

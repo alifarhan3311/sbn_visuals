@@ -131,8 +131,8 @@ export function Statement() {
       </div>
       <div className={`${GUTTER} py-20 lg:py-28`}>
         <div className={`${WIDE} flex flex-wrap justify-between gap-10`}>
-          <ul className="flex gap-6 text-lg md:grid md:gap-1">{['Shoot', 'Edit', 'Grade'].map((x) => <li key={x} className="bracket">{x}</li>)}</ul>
-          <p className="max-w-[40ch] text-xl">{s?.ownerName ?? 'The director'} directs your shoot and grades it too. The look you agree on set is the look you get.</p>
+          <ul className="stagger flex gap-6 text-lg md:grid md:gap-1">{['Shoot', 'Edit', 'Grade'].map((x) => <li key={x} className="rise bracket">{x}</li>)}</ul>
+          <p className="ink-fill max-w-[40ch] text-xl">{s?.ownerName ?? 'The director'} directs your shoot and grades it too. The look you agree on set is the look you get.</p>
         </div>
       </div>
     </div>

@@ -91,9 +91,9 @@ function Strip({ files, pick, back, onOpen }: { files: Media[]; pick: (i: number
   }, [reduced, seen, paused, back, box])
 
   return (
-    <div className={reduced ? '' : 'overflow-hidden'}>
+    <div className={reduced ? '' : 'row-view overflow-hidden'}>
       <ul
-        ref={box} className={`no-bar flex items-start select-none ${reduced ? 'overflow-x-auto' : ''}`}
+        ref={box} className={`${back ? 'from-left' : 'from-right'} no-bar flex items-start select-none ${reduced ? 'overflow-x-auto' : ''}`}
         onPointerEnter={(e) => { held.current = e.pointerType === 'mouse' }} onPointerLeave={() => { held.current = false }}
         onPointerDown={(e) => { from.current = e.clientX }}
         onClickCapture={(e) => { if (e.detail && Math.abs(e.clientX - from.current) > 6) { e.preventDefault(); e.stopPropagation() } }}

@@ -136,11 +136,46 @@
 /* Film perforations along both edges. */
 .film { padding-block: 26px; background: repeating-linear-gradient(90deg, transparent 0 12px, #3a3a3a 12px 24px, transparent 24px 36px) 0 8px / 100% 11px repeat-x, repeating-linear-gradient(90deg, transparent 0 12px, #3a3a3a 12px 24px, transparent 24px 36px) 0 calc(100% - 8px) / 100% 11px repeat-x, #111; }
 
+/* Lines that can be drawn. */
+.rule-x { background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat; }
+.rule-y { background: linear-gradient(var(--line), var(--line)) 0 0 / 1px 100% no-repeat; }
+@keyframes rise { from { opacity: 0; translate: 0 var(--from, 3.5rem); } }
+@keyframes rule-x { from { background-size: 0 1px; } }
+@keyframes rule-y { from { background-size: 1px 0; } }
+@keyframes opens { from { clip-path: inset(38% 22%); } to { clip-path: inset(0); } }
+@keyframes frame { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+@keyframes develop { from { filter: grayscale(1) contrast(1.2); scale: 1.2; } }
+@keyframes from-side { from { translate: var(--side) 0; } }
+@keyframes ink-fill { to { background-position: 0 0; } }
+@keyframes wordmark { from { translate: 0 90%; } }
+@keyframes grows { from { scale: 0.4; } }
+
 /* One line of a list comes into focus as it crosses the middle of the screen. */
 @keyframes focus-pull { 0%, 100% { filter: blur(7px); opacity: 0.35; } 38%, 62% { filter: none; opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .focus-pull:not(:hover, :focus-within, :has([open])) { animation: focus-pull linear both; animation-timeline: view(); }
+
+    /* Everything below moves with the scroll itself. Items of a `.stagger` follow one another. */
+    .stagger > :nth-child(2) { --n: 1; } .stagger > :nth-child(3) { --n: 2; } .stagger > :nth-child(4) { --n: 3; } .stagger > :nth-child(n + 5) { --n: 4; }
+    :is(.rise, .opens, .frame, .rule-x, .rule-y, .fields > *) { animation: rise linear both; animation-timeline: view(); animation-range: entry calc(var(--n, 0) * 12%) cover calc(20% + var(--n, 0) * 5%); }
+    :is(.rise, .fields > *):is(:focus-within, :has([aria-expanded='true'])) { animation: none; }
+    .opens { animation-name: opens; animation-range-end: cover calc(34% + var(--n, 0) * 6%); }
+    .rule-x { animation-name: rule-x; }
+    .rule-y { animation-name: rule-y; animation-range-end: cover calc(40% + var(--n, 0) * 5%); }
+    .ink-fill { color: transparent; background: linear-gradient(90deg, var(--paper) 50%, #4a4a4a 50%) 100% 0 / 200% 100%; background-clip: text; animation: ink-fill linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; }
+    .grows { animation: grows linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    li.rise { --from: 1rem; }
+    footer { view-timeline: --foot block; }
+    .wordmark { animation: wordmark linear both; animation-timeline: --foot; animation-range: entry 35% entry 100%; }
+
+    /* A row that scrolls sideways hides the page's scroll from its items, so the row hands its own progress down. */
+    .row-view { view-timeline: --row block; }
+    .row-view > :is(.opens, .frame, .from-left, .from-right) { animation-timeline: --row; }
+    .frame { animation-name: frame; animation-range: entry calc(20% + var(--n, 0) * 14%) cover calc(30% + var(--n, 0) * 6%); }
+    .frame > img { animation: develop linear both; animation-timeline: --row; animation-range: cover calc(28% + var(--n, 0) * 6%) cover calc(42% + var(--n, 0) * 6%); }
+    :is(.from-left, .from-right) { animation: from-side linear both; animation-range: entry 0% cover 45%; }
+    .from-right { --side: 34vw; } .from-left { --side: -34vw; }
   }
 }
 

@@ -93,22 +93,22 @@ function Row({ project: p, number }: { project: Project; number: number }) {
   const [still, setStill] = useState<number | null>(null)
   const photos = p.stills.filter((s) => s.url).slice(0, 5)
   return (
-    <li className="grid gap-x-6 gap-y-4 border-t border-line py-8 md:grid-cols-[3rem_clamp(4.5rem,7vw,7.5rem)_minmax(0,1fr)] lg:grid-cols-[4rem_clamp(4.5rem,7vw,7.5rem)_minmax(0,1fr)_minmax(14rem,22vw)] lg:py-12">
+    <li className="rule-x grid gap-x-6 gap-y-4 py-8 md:grid-cols-[3rem_clamp(4.5rem,7vw,7.5rem)_minmax(0,1fr)] lg:grid-cols-[4rem_clamp(4.5rem,7vw,7.5rem)_minmax(0,1fr)_minmax(14rem,22vw)] lg:py-12">
       <span aria-hidden className="text-lg text-muted max-md:hidden">[ {String(number).padStart(2, '0')}</span>
-      <ul aria-label={`Photos from ${p.title}`} className="flex content-start gap-2 max-md:order-2 md:grid">
+      <ul aria-label={`Photos from ${p.title}`} className="stagger flex content-start gap-2 max-md:order-2 md:grid">
         {photos.map((s, i) => (
-          <li key={s._id} className="max-md:flex-1">
+          <li key={s._id} className="rise max-md:flex-1">
             <button type="button" aria-pressed={still === i} aria-label={`Show photo ${i + 1}`} onClick={() => setStill(still === i ? null : i)} className="block w-full opacity-70 outline-offset-2 hover:opacity-100 aria-pressed:opacity-100 aria-pressed:outline-1 aria-pressed:outline-paper"><img src={s.url} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" /></button>
           </li>
         ))}
       </ul>
       <div className="relative">
-        <Link {...open(p)} aria-label={`Watch ${p.title}`} className="block"><Thumb media={still === null ? (p.reel ?? p.cover) : photos[still]} auto className="ticks aspect-video" /></Link>
+        <Link {...open(p)} aria-label={`Watch ${p.title}`} className="block"><Thumb media={still === null ? (p.reel ?? p.cover) : photos[still]} auto className="opens ticks aspect-video" /></Link>
         <StarButton project={p} className="absolute top-4 right-4" />
       </div>
       <div className="flex flex-col items-start gap-4 max-lg:order-3 md:max-lg:col-start-3">
-        <div><h3 className="display text-[clamp(2.25rem,3.2vw,3.5rem)]">{p.title}</h3><p className="bracket mt-1 text-muted">{typeLine(p)}</p></div>
-        {p.summary && <p className="max-w-[46ch] text-muted">{p.summary}</p>}
+        <div className="rise"><h3 className="display text-[clamp(2.25rem,3.2vw,3.5rem)]">{p.title}</h3><p className="bracket mt-1 text-muted">{typeLine(p)}</p></div>
+        {p.summary && <p className="rise max-w-[46ch] text-muted">{p.summary}</p>}
         <Link {...open(p)} className={buttonClass('primary', 'lg:mt-auto')}>{seeIt(p)}</Link>
       </div>
     </li>

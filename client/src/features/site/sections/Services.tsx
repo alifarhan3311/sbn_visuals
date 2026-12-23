@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { buttonClass } from '@/components/ui/Button'
+import { Lines } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
 import { useOnScreen } from '@/components/work/Frame'
 import { useMediaQuery, useReducedMotion } from '@/hooks/useMediaQuery'
@@ -81,14 +82,14 @@ export function Services() {
       {mouse && !reduced && <Trail index={over} />}
       {packages && packages.length > 0 && (
         <div className="mt-28 lg:mt-40">
-          <h3 className="display text-[clamp(2.5rem,5vw,5rem)]">Prices</h3>
-          <div className="mt-10 grid gap-y-12 lg:auto-cols-fr lg:grid-flow-col">
+          <Lines as="h3" lines={['Prices']} className="text-[clamp(2.5rem,5vw,5rem)]" />
+          <div className="stagger mt-10 grid gap-y-12 lg:auto-cols-fr lg:grid-flow-col">
             {packages.map((p, i) => (
-              <div key={p._id} className={`flex flex-col border-l border-line px-5 pb-2 lg:last:border-r ${DROP[i % DROP.length]}`}>
+              <div key={p._id} className={`rule-y flex flex-col border-line px-5 pb-2 lg:last:border-r ${DROP[i % DROP.length]}`}>
                 <h4 className="bracket text-lg text-muted">{p.name}</h4>
                 <p className="mt-16 text-muted">{p.isPlaceholderPricing ? 'Rough price, starts at' : 'Starts at'}</p>
                 <p className="display text-[clamp(3.75rem,6.4vw,7rem)] whitespace-nowrap"><Rolling text={pkr(p.startingPricePKR)} /></p>
-                <ul className="mt-6 grid gap-1">{p.includes.map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul className="stagger mt-6 grid gap-1">{p.includes.map((x) => <li key={x} className="rise">{x}</li>)}</ul>
                 <p className="mt-6 mb-8 text-sm text-muted">{p.revisionsIncluded} rounds of changes, ready in {p.deliveryDays} days.{p.excludes.length > 0 && ` Not included: ${p.excludes.join(', ').toLowerCase()}.`}</p>
                 <div className="mt-auto"><button type="button" onClick={() => { useExport.getState().setTier(p.tier); goToClip('export') }} className={buttonClass('primary')}>Choose {p.name}</button></div>
               </div>
