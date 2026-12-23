@@ -7,9 +7,11 @@
  *   ORIGIN_SECRET  the same value as on the API
  *   VITE_SITE_URL  address of this site
  */
-const api = (process.env.API_ORIGIN ?? '').trim().replace(/\/(api\/?)?$/, '')
+const missing = ['API_ORIGIN', 'ORIGIN_SECRET', 'VITE_SITE_URL'].filter((key) => !process.env[key]?.trim())
+if (missing.length) throw new Error(`Empty or not set in Vercel, Environment Variables: ${missing.join(', ')}. ORIGIN_SECRET is the same value as on the API`)
+
+const api = process.env.API_ORIGIN.trim().replace(/\/(api\/?)?$/, '')
 if (!/^https:\/\/[^/]+$/.test(api)) throw new Error('Set API_ORIGIN in Vercel to the address of the API, such as https://sbn-visuals-api.onrender.com')
-if (!process.env.ORIGIN_SECRET) throw new Error('Set ORIGIN_SECRET in Vercel to the same value as on the API')
 
 /** Vercel fills the secret in as it passes a request on, so it is never part of the site's files. */
 const toApi = (src, dest) => ({
