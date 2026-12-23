@@ -85,11 +85,11 @@ authRouter.post('/logout', wrap(async (req, res) => {
 const LINK_MINUTES = 15
 
 /** A one-time address that signs this client in. An invite is read whenever the client gets to it, so it lives longer. */
-export async function createMagicLink(clientId: unknown, reason: 'login' | 'invite') {
+export async function createMagicLink(clientId: unknown, reason: 'login' | 'invite', site = env.CLIENT_URL[0]) {
   const minutes = reason === 'invite' ? 60 * 24 * 7 : LINK_MINUTES
   const token = randomToken()
   await MagicToken.create({ tokenHash: sha256(token), purpose: 'login', clientId: clientId as never, expiresAt: new Date(Date.now() + minutes * 60_000) })
-  return `${env.CLIENT_URL[0]}/portal/verify#${token}`
+  return `${site}/portal/verify#${token}`
 }
 
 export async function sendMagicLink(client: { _id: unknown; email: string; name: string }, reason: 'login' | 'invite') {

@@ -106,6 +106,8 @@ Visitors only see the Vercel address. Vercel passes `/api` on to Render, so sign
 
 **3. First owner.** Run `npm run create-owner -- you@example.com "Your Name"` on your own computer, with the same `MONGODB_URI` in `.env`.
 
+To try both panels, run `npm run accounts -- you@example.com "Your Name"` instead. It adds the owner, a demo client with one film to review, and prints the password and the client's sign-in link in your terminal only. An owner who already exists keeps their password; `create-owner` sets a new one.
+
 **Your own domain later:** add it in Vercel under Settings, Domains, then change `CLIENT_URL` and `VITE_SITE_URL` to it.
 
 Render's free plan sleeps after 15 quiet minutes, so the next visitor waits about a minute, and it blocks SMTP. Use Resend for mail, and a paid plan for the real launch.

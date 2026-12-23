@@ -17,6 +17,7 @@
     "test": "npm run test -w server && npm run test -w client",
     "seed": "npm run seed -w server",
     "create-owner": "npm run create-owner -w server --",
+    "accounts": "npm run accounts -w server --",
     "start": "npm run start -w server"
   },
   "devDependencies": {

@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "seed": "tsx seed/seed.ts",
     "create-owner": "tsx seed/create-owner.ts",
+    "accounts": "tsx seed/accounts.ts",
     "test": "vitest run"
   },
   "dependencies": {
