@@ -84,17 +84,22 @@ authRouter.post('/logout', wrap(async (req, res) => {
 
 const LINK_MINUTES = 15
 
-export async function sendMagicLink(client: { _id: unknown; email: string; name: string }, reason: 'login' | 'invite') {
-  // An invite is read whenever the client next opens their inbox, so it lives longer.
+/** A one-time address that signs this client in. An invite is read whenever the client gets to it, so it lives longer. */
+export async function createMagicLink(clientId: unknown, reason: 'login' | 'invite') {
   const minutes = reason === 'invite' ? 60 * 24 * 7 : LINK_MINUTES
   const token = randomToken()
-  await MagicToken.create({ tokenHash: sha256(token), purpose: 'login', clientId: client._id as never, expiresAt: new Date(Date.now() + minutes * 60_000) })
+  await MagicToken.create({ tokenHash: sha256(token), purpose: 'login', clientId: clientId as never, expiresAt: new Date(Date.now() + minutes * 60_000) })
+  return `${env.CLIENT_URL[0]}/portal/verify#${token}`
+}
+
+export async function sendMagicLink(client: { _id: unknown; email: string; name: string }, reason: 'login' | 'invite') {
+  const url = await createMagicLink(client._id, reason)
   return sendMail({
     to: client.email, template: `portal-${reason}`,
     subject: reason === 'invite' ? 'Your SBN Visuals project room is ready' : 'Your SBN Visuals sign-in link',
     heading: reason === 'invite' ? `${client.name}, your project room is ready` : 'Sign in to your project room',
     body: [reason === 'invite' ? 'Watch cuts, leave comments on the exact frame, approve versions and download final files, all in one place. There is no password to remember.' : 'Use the button below to sign in.'],
-    action: { label: 'Open my project room', url: `${env.CLIENT_URL[0]}/portal/verify#${token}` },
+    action: { label: 'Open my project room', url },
     footnote: `This link works once and expires in ${reason === 'invite' ? '7 days' : `${LINK_MINUTES} minutes`}. If you did not expect it, ignore this email.`,
   })
 }

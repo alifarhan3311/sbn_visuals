@@ -42,6 +42,14 @@ The first three projects in the list fill the whole screen one after another, th
 
 Delete the demo projects once you have real ones. Name a client only if they agreed to it.
 
+### Let a client into their project room
+1. Open **Clients**, then the client (or press **New client** and save).
+2. Press **Get sign-in link**, then **Send on WhatsApp**. Only an owner can do this. The link works once, for 7 days.
+3. Or press **Email invite**. This needs a mail provider (`RESEND_API_KEY` or `SMTP_URL`) on the API.
+4. Under **Delivery**, make a project for the client and upload a version. That is what they see in the room.
+
+Clients can also open the room from **Client login** on the site.
+
 ### Change the hero pictures and the gallery
 1. Open **Hero and gallery**.
 2. Press **Add hero pictures**, **Add wedding files** or **Add corporate files**. Upload from the same window, or click files already in the library.

@@ -66,7 +66,7 @@ function Shell({ me }: { me: Me }) {
     <div className="min-h-dvh lg:grid lg:grid-cols-[200px_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-100 focus:bg-paper focus:p-3 focus:text-ink">Skip to content</a>
       <aside className="z-30 border-line bg-panel max-lg:sticky max-lg:top-0 max-lg:border-b lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r">
-        <div className="flex h-12 shrink-0 items-center justify-between px-4"><Link to="/admin" className="font-bold">SBN <span className="font-normal text-muted">admin</span></Link><button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)} className="h-11 px-2 lg:hidden">{menu ? 'Close' : 'Menu'}</button></div>
+        <div className="flex h-12 shrink-0 items-center justify-between px-4"><Link to="/admin" className="display text-2xl">SBN <span className="text-muted">admin</span></Link><button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)} className="h-11 px-2 lg:hidden">{menu ? 'Close' : 'Menu'}</button></div>
         <nav aria-label="Admin" className={`${menu ? 'block max-h-[calc(100dvh-48px)]' : 'hidden'} min-h-0 flex-1 overflow-y-auto pb-4 lg:block`}>
           {NAV.filter((g) => !g.owner || me.role === 'owner').map((g) => (
             <div key={g.title} className="pt-4"><p className="px-4 pb-1 text-sm text-muted">{g.title}</p>
@@ -113,13 +113,14 @@ function Login() {
   })
   return (
     <main className="grid min-h-dvh place-items-center p-4">
-      <form className="grid w-full max-w-sm gap-4 border border-line bg-panel p-6" onSubmit={(e) => { e.preventDefault(); login.mutate() }}>
-        <h1 className="text-2xl font-bold">SBN admin</h1>
+      <form className="ticks grid w-full max-w-md gap-4 bg-panel p-8 sm:p-10" onSubmit={(e) => { e.preventDefault(); login.mutate() }}>
+        <h1 className="display text-4xl">SBN admin</h1>
         {needsCode
           ? <Field label="Code from your authenticator app">{(p) => <input {...p} autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />}</Field>
           : <><Field label="Email">{(p) => <input {...p} type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field><Field label="Password">{(p) => <input {...p} type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Field></>}
         {login.isError && <p role="alert" className="text-bad">{(login.error as ApiError).message}</p>}
         <Button type="submit" variant="primary" disabled={login.isPending || (needsCode && code.length !== 6)}>{login.isPending ? 'Signing in…' : 'Sign in'}</Button>
+        <Link to="/" className="justify-self-center text-muted underline underline-offset-4 hover:text-paper">Back to the website</Link>
         {needsCode && <Button variant="ghost" onClick={() => { setNeedsCode(false); login.reset() }}>Back</Button>}
       </form>
     </main>

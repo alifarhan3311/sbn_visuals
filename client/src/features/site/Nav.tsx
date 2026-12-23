@@ -26,6 +26,7 @@ export function Nav() {
         <nav aria-label="Main" className="hidden gap-7 md:flex">
           {links.map(([id, label]) => <a key={id} href={`#${id}`} onClick={go(id)} aria-current={here(id)} className="link flex min-h-11 items-center">{label}</a>)}
         </nav>
+        <Link to="/portal" className="link hidden min-h-11 items-center lg:flex">Client login</Link>
         {/* The form itself is on screen by then. */}
         <a href="#export" onClick={go('export')} className={buttonClass('primary', `max-md:hidden ${active === 'export' ? 'invisible' : ''}`)}>Book a shoot</a>
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" className={buttonClass('primary', 'md:hidden')}>Menu</button>
@@ -40,6 +41,7 @@ export function Nav() {
             <div className="mt-auto pt-12">
               <p className="display mb-4 text-3xl text-safelight">Connect:</p>
               <a href="#export" onClick={go('export')} className={buttonClass('primary', 'w-full')}>Book a shoot</a>
+              <Link to="/portal" className={buttonClass('outline', 'mt-2 w-full')}>Client login</Link>
               {settings && (
                 <div className="mt-5 flex flex-wrap gap-x-6 border-t border-dashed border-line pt-3">
                   <a href={whatsappLink(settings.whatsapp)} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click')} className="link flex min-h-11 items-center">WhatsApp</a>

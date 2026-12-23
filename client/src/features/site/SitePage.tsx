@@ -1,6 +1,6 @@
 import { useIsFetching } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Outlet, useLocation, useMatch } from 'react-router'
+import { Link, Outlet, useLocation, useMatch } from 'react-router'
 import { GUTTER, WIDE } from '@/components/ui/Section'
 import { useSettings } from '@/hooks/useSite'
 import { track } from '@/lib/analytics'
@@ -32,8 +32,10 @@ function Footer() {
         <div className="flex flex-wrap justify-between gap-x-10 gap-y-6">
           <p className="text-muted">© {new Date().getFullYear()} {data?.brandName ?? 'SBN Visuals'}, Karachi</p>
           {data && <p className="flex flex-wrap gap-x-6"><a href={`tel:+${data.whatsapp}`} className="hover:text-safelight">{data.phone}</a><a href={`mailto:${data.email}`} className="hover:text-safelight">{data.email}</a></p>}
-          <ul className="flex gap-6">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {data?.socials.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="link">{s.platform}</a></li>)}
+            <li><Link to="/portal" className="link">Client login</Link></li>
+            <li><Link to="/admin" className="link">Admin</Link></li>
             <li><a href="#hero" onClick={go('hero')} className="link bracket">Back to top</a></li>
           </ul>
         </div>

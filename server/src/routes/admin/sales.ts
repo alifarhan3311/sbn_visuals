@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { audit } from '../../middleware/audit.js'
+import { requireOwner } from '../../middleware/auth.js'
 import { Booking, BUDGETS, Client, ClientProject, getSettings, Invoice, Lead, LEAD_STATUSES } from '../../models/index.js'
 import { nextInvoiceNumber, recomputeBilled, totals } from '../../services/billing.js'
 import { defaultStatus, portalLink } from '../../services/delivery.js'
@@ -10,7 +11,7 @@ import { activePackages } from '../../services/quote/index.js'
 import { formatDay, pkr } from '../../utils/dates.js'
 import { badRequest, conflict, notFound, ok, wrap } from '../../utils/http.js'
 import { email, id, optionalDate, optionalId, required, text } from '../../utils/schemas.js'
-import { sendMagicLink } from '../auth.js'
+import { createMagicLink, sendMagicLink } from '../auth.js'
 import { crud } from './crud.js'
 
 export const salesRouter = Router()
@@ -110,6 +111,14 @@ clients.post('/:id/invite', wrap(async (req, res) => {
   const status = await sendMagicLink(client, 'invite')
   await audit(req, 'invite', 'Client', client._id)
   ok(res, { status })
+}))
+/** The link itself, to pass on by WhatsApp. It signs in whoever opens it, so only an owner can make one. */
+clients.post('/:id/link', requireOwner, wrap(async (req, res) => {
+  const client = await Client.findOneAndUpdate({ _id: id.parse(req.params.id) }, { portalEnabled: true }, { returnDocument: 'after' })
+  if (!client) throw notFound('Client')
+  const url = await createMagicLink(client._id, 'invite')
+  await audit(req, 'link', 'Client', client._id)
+  ok(res, { url })
 }))
 clients.post('/:id/sign-out', wrap(async (req, res) => {
   const client = await Client.findOneAndUpdate({ _id: id.parse(req.params.id) }, { $inc: { sessionVersion: 1 } })

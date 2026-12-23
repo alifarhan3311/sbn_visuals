@@ -63,7 +63,7 @@ function Room({ id }: { id: string }) {
     <>
       <Link to={`/portal/projects/${d.project._id}`} className="inline-flex h-10 items-center text-muted hover:text-paper">◄ {d.project.title}</Link>
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-2xl leading-8 font-bold">{d.label}</h1><VersionBadge status={d.status} />
+        <h1 className="display text-4xl">{d.label}</h1><VersionBadge status={d.status} />
         {d.versions.length > 1 && <nav aria-label="Versions" className="flex flex-wrap sm:ml-auto">{[...d.versions].reverse().map((v) => <Link key={v._id} to={`/portal/projects/${d.project._id}/review/${v._id}`} aria-current={v._id === id ? 'page' : undefined} className={`flex min-h-10 items-center gap-2 border border-line px-4 ${v._id === id ? 'bg-paper font-semibold text-ink' : 'hover:bg-panel'}`}>v{v.version}{v.status === 'approved' && <span className={`meta ${v._id === id ? '' : 'text-scope'}`}>approved</span>}</Link>)}</nav>}
       </div>
       {(d.changeSummary || d.notesFromTeam) && <div className="mb-4 border-l-2 border-muted pl-4">{d.notesFromTeam && <p className="whitespace-pre-line">{d.notesFromTeam}</p>}{d.changeSummary && <p className="whitespace-pre-line"><b>What changed:</b> {d.changeSummary}</p>}</div>}

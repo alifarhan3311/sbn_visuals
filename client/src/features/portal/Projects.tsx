@@ -14,7 +14,7 @@ export default function Projects() {
   if (!data) return <Loading />
   return (
     <>
-      <h1 className="text-3xl leading-10 font-bold tracking-tight">Salam, {me.name.split(' ')[0]}</h1>
+      <h1 className="display text-5xl">Salam, {me.name.split(' ')[0]}</h1>
       {!data.length && <p className="mt-4">Your first project will appear here as soon as we set it up.</p>}
       <ul className="mt-6 grid gap-4 md:grid-cols-2">{data.map((p) => (
         <li key={p._id}><Link to={`/portal/projects/${p._id}`} className="block h-full border border-line bg-panel p-5 hover:border-muted">

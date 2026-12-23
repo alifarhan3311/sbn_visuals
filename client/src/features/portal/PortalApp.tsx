@@ -4,6 +4,7 @@ import { Link, NavLink, Route, Routes, useNavigate } from 'react-router'
 import { Field } from '@/components/forms/Field'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Failed, Loading, Toaster } from '@/components/ui/feedback'
+import { useSettings } from '@/hooks/useSite'
 import { api, ApiError } from '@/lib/api'
 import type { PortalMe } from '@/types/portal'
 
@@ -44,7 +45,7 @@ function Shell({ me }: { me: PortalMe }) {
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 sm:px-6">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-100 focus:bg-paper focus:p-3 focus:text-ink">Skip to content</a>
       <header className="flex items-center justify-between border-b border-line">
-        <Link to="/portal" className="flex h-12 items-center font-bold">SBN Visuals</Link>
+        <Link to="/" className="display flex h-14 items-center text-2xl">SBN Visuals</Link>
         <nav aria-label="Project room" className="flex items-center"><NavLink to="/portal" end className={link}>Projects</NavLink><NavLink to="/portal/invoices" className={link}>Invoices</NavLink><button type="button" onClick={() => logout.mutate()} className="h-12 pl-3 text-muted hover:text-paper">Sign out</button></nav>
       </header>
       <main id="main" className="flex-1 py-6 sm:py-8">
@@ -63,19 +64,27 @@ function Shell({ me }: { me: PortalMe }) {
   )
 }
 
-const Card = ({ children }: { children: React.ReactNode }) => <main className="grid min-h-dvh place-items-center p-4"><div className="w-full max-w-md border border-line bg-panel p-6 sm:p-8">{children}</div></main>
+const Card = ({ children }: { children: React.ReactNode }) => <main className="grid min-h-dvh place-content-center justify-items-center gap-6 p-4"><Link to="/" className="display text-3xl">SBN Visuals</Link><div className="ticks w-full max-w-md bg-panel p-8 sm:p-10">{children}</div></main>
+
+/** The way in when the email does not arrive. */
+function Help() {
+  const { data } = useSettings()
+  if (!data) return null
+  return <p className="mt-6 border-t border-line pt-4 text-muted">No email from us? <a className="text-paper underline underline-offset-4" href={`https://wa.me/${data.whatsapp}?text=${encodeURIComponent('Salam, please send me the link to my SBN Visuals project room')}`} target="_blank" rel="noreferrer">Ask for your link on WhatsApp</a></p>
+}
 
 function SignIn() {
   const [email, setEmail] = useState('')
   const send = useMutation({ mutationFn: () => api.post('/auth/magic-link', { email }) })
-  if (send.isSuccess) return <Card><h1 className="text-2xl font-bold">Check your email</h1><p className="mt-3">If {email} belongs to a client, a sign-in link is on its way. It works once and lasts 15 minutes.</p><Button variant="ghost" className="mt-4 !px-0" onClick={() => send.reset()}>Use another email</Button></Card>
+  if (send.isSuccess) return <Card><h1 className="display text-4xl">Check your email</h1><p className="mt-3">If {email} belongs to a client, a sign-in link is on its way. It works once and lasts 15 minutes.</p><Button variant="ghost" className="mt-4 !px-0" onClick={() => send.reset()}>Use another email</Button><Help /></Card>
   return (
     <Card>
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); send.mutate() }}>
-        <h1 className="text-2xl font-bold">Your project room</h1><p>Enter the email you gave us. We will send you a sign-in link, no password needed.</p>
+        <h1 className="display text-4xl">Your project room</h1><p>Enter the email you gave us. We will send you a sign-in link, no password needed.</p>
         <Field label="Email" error={send.error?.message}>{(p) => <input {...p} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
         <Button type="submit" variant="primary" disabled={send.isPending}>{send.isPending ? 'Sending…' : 'Send me a link'}</Button>
       </form>
+      <Help />
     </Card>
   )
 }
@@ -87,6 +96,6 @@ function Verify() {
   const token = useRef(window.location.hash.slice(1))
   const verify = useMutation({ mutationFn: () => api.post('/auth/magic-verify', { token: token.current }), onSuccess: () => { client.removeQueries({ queryKey: ['portal'] }); navigate('/portal', { replace: true }) } })
   useEffect(() => { window.history.replaceState(null, '', window.location.pathname) }, [])
-  if (verify.isError || token.current.length < 20) return <Card><h1 className="text-2xl font-bold">This link no longer works</h1><p className="mt-3 mb-6">{verify.error?.message ?? 'The link is incomplete'}. Ask for a new one, it takes a few seconds.</p><ButtonLink variant="primary" href="/portal">Get a new link</ButtonLink></Card>
-  return <Card><h1 className="text-2xl font-bold">Welcome to your project room</h1><p className="mt-3 mb-6">Tap to sign in on this device. You stay signed in for 30 days.</p><Button variant="primary" className="w-full" disabled={verify.isPending} onClick={() => verify.mutate()}>{verify.isPending ? 'Signing in…' : 'Open my projects'}</Button></Card>
+  if (verify.isError || token.current.length < 20) return <Card><h1 className="display text-4xl">This link no longer works</h1><p className="mt-3 mb-6">{verify.error?.message ?? 'The link is incomplete'}. Ask for a new one, it takes a few seconds.</p><ButtonLink variant="primary" href="/portal">Get a new link</ButtonLink></Card>
+  return <Card><h1 className="display text-4xl">Welcome to your project room</h1><p className="mt-3 mb-6">Tap to sign in on this device. You stay signed in for 30 days.</p><Button variant="primary" className="w-full" disabled={verify.isPending} onClick={() => verify.mutate()}>{verify.isPending ? 'Signing in…' : 'Open my projects'}</Button></Card>
 }

@@ -11,7 +11,7 @@ export default function Invoices() {
   if (!data) return <Loading />
   return (
     <>
-      <h1 className="mb-6 text-3xl leading-10 font-bold tracking-tight">Invoices</h1>
+      <h1 className="mb-6 display text-5xl">Invoices</h1>
       {!data.length && <p>You have no invoices yet.</p>}
       <ul className="grid max-w-3xl gap-4">{data.map((i) => {
         const late = i.status !== 'paid' && i.dueAt && new Date(i.dueAt) < new Date()

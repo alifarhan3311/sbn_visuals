@@ -209,12 +209,21 @@ describe.skipIf(!uri)('platform', () => {
       await request(app).post('/api/auth/magic-verify').send({ token }).expect(401)
       expect((await client.get('/api/client/projects').expect(200)).body.data).toHaveLength(1)
     })
+    it('gives an owner a one-time link to pass on, and nobody else', async () => {
+      await editor.post(`/api/admin/clients/${ids.client}/link`).expect(403)
+      const { url } = (await owner.post(`/api/admin/clients/${ids.client}/link`).expect(200)).body.data
+      const token = url.split('/portal/verify#')[1]
+      const phone = request.agent(app)
+      await phone.post('/api/auth/magic-verify').send({ token }).expect(200)
+      expect((await phone.get('/api/client/projects').expect(200)).body.data).toHaveLength(1)
+      await request(app).post('/api/auth/magic-verify').send({ token }).expect(401)
+    })
     it('does not reveal who is a client', async () => {
       const known = await request(app).post('/api/auth/magic-link').send({ email: 'client@test.pk' })
       const unknown = await request(app).post('/api/auth/magic-link').send({ email: 'nobody@test.pk' })
       expect(unknown.body).toEqual(known.body)
       await settle()
-      expect(await MagicToken.countDocuments()).toBe(2)
+      expect(await MagicToken.countDocuments()).toBe(3)
     })
     it('delivers a version for review', async () => {
       const media = (await owner.post('/api/admin/media').send(await upload(owner, '/api/admin/media', 'cut.mp4', 'private')).expect(201)).body.data

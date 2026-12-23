@@ -25,7 +25,7 @@ export default function Project() {
   return (
     <>
       <Link to="/portal" className="inline-flex h-10 items-center text-muted hover:text-paper">◄ All projects</Link>
-      <h1 className="text-3xl leading-10 font-bold tracking-tight">{p.title}</h1>
+      <h1 className="display text-5xl">{p.title}</h1>
       <p className="mt-1 text-lg">{p.status}</p>
       <div className="my-6"><StageTracker stage={p.stage} /></div>
       <dl className="mb-6 flex flex-wrap gap-x-10 gap-y-3"><div><dt className="text-muted">Delivery</dt><dd className="font-semibold">{p.expectedDeliveryAt ? shortDate(p.expectedDeliveryAt) : 'Not set yet'}</dd></div><div><dt className="text-muted">Revisions</dt><dd className="font-semibold">{p.revisionsUsed} of {p.revisionsIncluded} used</dd></div></dl>

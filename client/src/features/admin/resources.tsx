@@ -1,6 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
+import { inputClass } from '@/components/forms/Field'
 import { Link } from 'react-router'
 import { Button, buttonClass } from '@/components/ui/Button'
+import { CloseButton, Dialog } from '@/components/ui/Dialog'
+import { useCopy } from '@/hooks/useCopy'
 import { api } from '@/lib/api'
 import { dateTime, pkr, shortDate } from '@/lib/format'
 import { TYPE_LABEL } from '@/lib/labels'
@@ -8,6 +11,7 @@ import type { AdminPackage, AdminProject, Booking, Client, ClientProject, Invoic
 import { AiMetadata, CallSheet } from './ai'
 import { preview } from './MediaPicker'
 import type { Resource } from './ResourcePage'
+import { useAdmin } from './session'
 import { Status, toast, toastError } from './ui'
 
 const active = { label: 'Shown on site', render: (r: { isActive: boolean }) => <Status value={r.isActive ? 'published' : 'hidden'} /> }
@@ -88,10 +92,29 @@ export const logos: Resource = {
   fields: [{ key: 'name', label: 'Client', type: 'text' }, { key: 'url', label: 'Website', type: 'text' }, { key: 'logo', label: 'Logo', type: 'media', kind: 'image' }, activeField],
 }
 
+/** For sending by WhatsApp or SMS, which works with no mail provider set up. */
+function SignInLink({ client, url, onClose }: { client: Client; url: string; onClose: () => void }) {
+  const { copied, copy } = useCopy()
+  const digits = (client.whatsapp || client.phone || '').replace(/\D/g, '').replace(/^0(?=3)/, '92')
+  const text = `Salam ${client.name}, this is your SBN Visuals project room. The link works once: ${url}`
+  return (
+    <Dialog label="Sign-in link" onClose={onClose} className="w-[min(520px,94vw)]">
+      <div className="flex items-center justify-between pl-6"><h2 className="font-bold">Sign-in link for {client.name}</h2><CloseButton onClose={onClose} /></div>
+      <div className="grid gap-4 p-6 pt-2">
+        <p>It opens {client.name}’s project room without a password. It works once, for 7 days, so send it only to them.</p>
+        <input readOnly aria-label="Sign-in link" value={url} onFocus={(e) => e.target.select()} className={inputClass} />
+        <div className="flex flex-wrap gap-2"><Button variant="primary" onClick={() => void copy(url)}>{copied ? 'Copied' : 'Copy link'}</Button><a href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className={buttonClass('outline')}>Send on WhatsApp</a></div>
+      </div>
+    </Dialog>
+  )
+}
+
 function ClientActions({ row }: { row: Client }) {
   const invite = useMutation({ mutationFn: () => api.post<{ status: string }>(`/admin/clients/${row._id}/invite`), onSuccess: (d) => toast(d.status === 'sent' ? 'Invite sent' : 'Invite saved to the mail log. No mail provider is set up'), onError: toastError })
   const signOut = useMutation({ mutationFn: () => api.post(`/admin/clients/${row._id}/sign-out`), onSuccess: () => toast('Signed out on every device'), onError: toastError })
-  return <><Button onClick={() => invite.mutate()} disabled={invite.isPending}>{row.lastSeenAt ? 'Resend invite' : 'Invite to portal'}</Button><Button variant="ghost" onClick={() => signOut.mutate()}>Sign out</Button></>
+  const link = useMutation({ mutationFn: () => api.post<{ url: string }>(`/admin/clients/${row._id}/link`), onError: toastError })
+  const owner = useAdmin().role === 'owner'
+  return <>{owner && <Button onClick={() => link.mutate()} disabled={link.isPending}>Get sign-in link</Button>}{link.data && <SignInLink client={row} url={link.data.url} onClose={() => link.reset()} />}<Button onClick={() => invite.mutate()} disabled={invite.isPending}>{row.lastSeenAt ? 'Email invite again' : 'Email invite'}</Button><Button variant="ghost" onClick={() => signOut.mutate()}>Sign out</Button></>
 }
 export const clients: Resource = {
   path: 'clients', title: 'Clients', singular: 'client', name: (c) => c.name, empty: { name: '', email: '', tags: [], portalEnabled: false, source: 'manual' },

@@ -7,7 +7,7 @@ export { Failed, Loading, toast, toastError, Toaster } from '@/components/ui/fee
 
 export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
   useEffect(() => { document.title = `${title} | SBN admin` }, [title])
-  return <header className="mb-4 flex flex-wrap items-center gap-3"><h1 className="mr-auto text-2xl leading-8 font-bold tracking-tight">{title}</h1>{children}</header>
+  return <header className="mb-4 flex flex-wrap items-center gap-3"><h1 className="mr-auto display text-4xl">{title}</h1>{children}</header>
 }
 
 const TONE: Record<string, string> = {
