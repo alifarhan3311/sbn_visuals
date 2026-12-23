@@ -24,6 +24,7 @@
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.94.0",
     "react-router": "^7.18.8",
+    "smooothy": "^0.0.35",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },

@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Button, buttonClass } from '@/components/ui/Button'
 import { CloseButton, Dialog } from '@/components/ui/Dialog'
 import { Icon } from '@/components/ui/icons'
 import { PauseButton } from '@/components/ui/PauseButton'
-import { Lines } from '@/components/ui/Reveal'
 import { GUTTER, WIDE } from '@/components/ui/Section'
-import { videoSources } from '@/components/work/Frame'
+import { Thumb, videoSources } from '@/components/work/Frame'
 import { Player } from '@/components/work/Player'
 import { isSlowConnection } from '@/hooks/useConnection'
 import { useMediaQuery, useReducedMotion } from '@/hooks/useMediaQuery'
 import { useSettings } from '@/hooks/useSite'
+import { gsap, useGSAP } from '@/lib/gsap'
 import { track } from '@/lib/analytics'
 import { useIntent, type Intent } from '@/lib/intent'
 import { usePlayback } from '@/lib/playback'
@@ -103,16 +103,37 @@ export function Hero({ onStart }: { onStart: () => void }) {
   )
 }
 
-/** The studio in one line, set wide apart. */
+/** The showreel starts as a small frame between two titles, and scrolling opens it to the full screen. */
 export function Statement() {
   const { data: s } = useSettings()
+  const reduced = useReducedMotion()
+  const phone = useMediaQuery('(max-width: 640px)')
+  const box = useRef<HTMLDivElement>(null)
+  const reel = (phone && s?.showreelVertical) || s?.showreel
+  useGSAP(() => {
+    if (reduced) return
+    gsap.fromTo(box.current, { '--open': 0 }, { '--open': 1, ease: 'none', scrollTrigger: { trigger: box.current, start: 'top 60%', end: 'bottom 115%', scrub: 0.4 } })
+  }, { dependencies: [reduced], revertOnUpdate: true })
   return (
-    <div className={`${GUTTER} py-24 lg:py-40`}>
-      <div className={`${WIDE} grid gap-y-10 md:grid-cols-2`}>
-        <Lines lines={['Big days.']} className="text-[clamp(4.5rem,14vw,15rem)] md:col-span-2" />
-        <ul className="grid content-center justify-items-start gap-1 text-lg max-md:order-3 max-md:grid-cols-3">{['Shoot', 'Edit', 'Grade'].map((x) => <li key={x} className="bracket">{x}</li>)}</ul>
-        <p className="max-w-[44ch] text-lg text-muted md:justify-self-end">{s?.ownerName ?? 'The director'} directs your shoot and grades it too. The look you agree on set is the look you get.</p>
-        <Lines lines={['Shot like films.']} as="h3" className="text-right text-[clamp(4rem,14vw,15rem)] md:col-span-2" />
+    <div>
+      <div ref={box} className={reduced ? 'h-svh' : 'h-[230svh]'} style={{ '--open': 1 } as CSSProperties}>
+        <div className="sticky top-0 h-svh overflow-hidden">
+          <div className="opening absolute inset-0"><Thumb media={reel} auto className="size-full"><div aria-hidden className="absolute inset-0 bg-linear-to-b from-ink/75 via-ink/15 to-ink/80" /></Thumb></div>
+          <div aria-hidden className="opening-marks ticks absolute" />
+          <div className={`relative flex h-full flex-col justify-between pt-24 pb-10 ${GUTTER}`}>
+            <h2 className="contents">
+              <span className="display opening-left block text-[clamp(4.5rem,15vw,17rem)]">Big days. </span>
+              <span className="display opening-right block text-right text-[clamp(4rem,15vw,17rem)]">Shot like films.</span>
+            </h2>
+          </div>
+          {reel?.url?.startsWith('/demo/') && <p className="absolute bottom-4 left-4 text-sm sm:left-6 lg:left-8">Demo film</p>}
+        </div>
+      </div>
+      <div className={`${GUTTER} py-20 lg:py-28`}>
+        <div className={`${WIDE} flex flex-wrap justify-between gap-10`}>
+          <ul className="flex gap-6 text-lg md:grid md:gap-1">{['Shoot', 'Edit', 'Grade'].map((x) => <li key={x} className="bracket">{x}</li>)}</ul>
+          <p className="max-w-[40ch] text-xl">{s?.ownerName ?? 'The director'} directs your shoot and grades it too. The look you agree on set is the look you get.</p>
+        </div>
       </div>
     </div>
   )

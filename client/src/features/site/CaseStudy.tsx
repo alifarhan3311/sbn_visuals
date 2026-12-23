@@ -34,6 +34,7 @@ export function CaseStudy() {
 
   return (
     <Dialog label={p?.title ?? 'Case study'} onClose={close} className="full h-dvh w-screen !bg-ink">
+      <div aria-hidden className="shutter pointer-events-none fixed inset-0 z-50 grid grid-cols-6">{Array.from({ length: 6 }, (_, i) => <span key={i} style={{ animationDelay: `${i * 60}ms` }} />)}</div>
       <div ref={top} className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-ink pl-4 sm:pl-6">
         <p className="meta truncate text-muted">{p ? `${TYPE_LABEL[p.type]} · ${p.year ?? ''}${p.isPlaceholder ? ' · Demo' : ''}` : 'Project'}</p>
         <div className="flex items-center">{p && <StarButton project={p} />}<CloseButton onClose={close} /></div>

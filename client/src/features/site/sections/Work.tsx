@@ -5,7 +5,9 @@ import { Icon } from '@/components/ui/icons'
 import { PauseButton } from '@/components/ui/PauseButton'
 import { GUTTER, Section, WIDE } from '@/components/ui/Section'
 import { MediaOffline, Thumb } from '@/components/work/Frame'
+import { useReducedMotion } from '@/hooks/useMediaQuery'
 import { useProjects } from '@/hooks/useSite'
+import { gsap, useGSAP } from '@/lib/gsap'
 import { readIntent, useIntent } from '@/lib/intent'
 import { TYPE_LABEL } from '@/lib/labels'
 import { useShortlist } from '@/lib/shortlist'
@@ -56,6 +58,7 @@ function Scene({ project: p }: { project: Project }) {
   }
   return (
     <li className="sticky top-0 h-svh min-h-[440px] overflow-hidden bg-ink" onPointerMove={follow}>
+      <div data-scene className="absolute inset-0">
       {back && <img src={back} alt="" loading="lazy" className="absolute inset-0 size-full scale-105 object-cover opacity-30 blur-[6px] max-md:hidden" />}
       <Link {...open(p)} className="group absolute inset-0 grid items-center md:grid-cols-[1fr_min(52vw,104svh)_1fr] md:gap-[3vw] md:px-8">
         <h3 className="display z-1 text-[clamp(2.25rem,3.4vw,4rem)] max-md:absolute max-md:inset-x-4 max-md:bottom-36 max-md:text-6xl md:text-right">{p.title}</h3>
@@ -66,8 +69,23 @@ function Scene({ project: p }: { project: Project }) {
         </span>
       </Link>
       <StarButton project={p} className="absolute right-4 bottom-36 md:top-24 md:right-8 md:bottom-auto" />
+      </div>
     </li>
   )
+}
+
+/** Each scene sinks back and darkens while the next one slides over it. */
+function Scenes({ projects }: { projects: Project[] }) {
+  const list = useRef<HTMLUListElement>(null)
+  const reduced = useReducedMotion()
+  useGSAP(() => {
+    if (reduced) return
+    const items = [...list.current!.children]
+    items.slice(1).forEach((next, i) => {
+      gsap.to(items[i]!.querySelector('[data-scene]'), { scale: 0.86, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
+    })
+  }, { dependencies: [reduced, projects.map((p) => p._id).join()], revertOnUpdate: true })
+  return <ul ref={list} className="mb-16 lg:mb-28">{projects.map((p) => <Scene key={p._id} project={p} />)}</ul>
 }
 
 /** A film with its photos beside it. Picking a photo puts it in the frame. */
@@ -133,7 +151,7 @@ export function Work({ search, results }: { search?: ReactNode; results?: { item
               </div>
             )}
           </div></div>
-          {everything && shown.length > 0 && <ul className="mb-16 lg:mb-28">{shown.slice(0, SCENES).map((p) => <Scene key={p._id} project={p} />)}</ul>}
+          {everything && shown.length > 0 && <Scenes projects={shown.slice(0, SCENES)} />}
         </>
       )}
     >

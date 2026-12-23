@@ -75,7 +75,7 @@
 .site .meta { font-family: inherit; font-size: 14px; line-height: 20px; }
 
 /* Four corner marks. `--tick` is their length, `--in` how far inside the edge they sit. */
-.ticks { position: relative; }
+@layer components { .ticks { position: relative; } }
 .ticks::after, .site .btn::before {
   --t: var(--tick, 14px); --c: currentColor; content: ''; position: absolute; inset: var(--in, 10px); pointer-events: none;
   background:
@@ -115,6 +115,23 @@
 .playhead { animation: playhead 6s linear both; }
 .story-drift { animation: drift 9s ease-out both; }
 .is-paused :is(.playhead, .story-drift) { animation-play-state: paused; }
+
+/* The arrow leaves through one corner and comes back through the other. */
+@keyframes arrow { 0% { background-position: center, 0 0; } 49% { background-position: calc(50% + 34px) calc(50% - 34px), 0 0; } 50% { background-position: calc(50% - 34px) calc(50% + 34px), 0 0; } 100% { background-position: center, 0 0; } }
+@media (hover: hover) { .site :is(.btn-primary, .group):hover .btn-primary::after, .site .btn-primary:hover::after { animation: arrow 0.45s cubic-bezier(0.6, 0, 0.2, 1); } }
+
+/* The showreel frame. `--open` goes from 0 to 1 with the scroll. */
+.opening { clip-path: inset(calc((1 - var(--open)) * 27%) calc((1 - var(--open)) * 33%)); }
+.opening-marks { inset: calc((1 - var(--open)) * 27%) calc((1 - var(--open)) * 33%); position: absolute; }
+.opening-left { translate: calc((var(--open) - 1) * -6vw) 0; }
+.opening-right { translate: calc((var(--open) - 1) * 6vw) 0; }
+@media (max-width: 767px) { .opening { clip-path: inset(calc((1 - var(--open)) * 27%) calc((1 - var(--open)) * 18%)); } .opening-marks { inset: calc((1 - var(--open)) * 27%) calc((1 - var(--open)) * 18%); } }
+
+.lean { transform: skewX(var(--lean, 0deg)); }
+@keyframes uncover { from { clip-path: inset(100% 0 0); transform: scale(1.25); } }
+.uncover { animation: uncover 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes shutter { from { transform: scaleY(1); } }
+.shutter > span { margin-right: -1px; background: var(--safelight); transform: scaleY(0); transform-origin: top; animation: shutter 0.55s cubic-bezier(0.7, 0, 0.2, 1) backwards; }
 
 /* Film perforations along both edges. */
 .film { padding-block: 26px; background: repeating-linear-gradient(90deg, transparent 0 12px, #3a3a3a 12px 24px, transparent 24px 36px) 0 8px / 100% 11px repeat-x, repeating-linear-gradient(90deg, transparent 0 12px, #3a3a3a 12px 24px, transparent 24px 36px) 0 calc(100% - 8px) / 100% 11px repeat-x, #111; }

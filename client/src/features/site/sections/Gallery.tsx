@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type Slider from 'smooothy'
 import { buttonClass } from '@/components/ui/Button'
 import { CloseButton, Dialog } from '@/components/ui/Dialog'
 import { Icon } from '@/components/ui/icons'
@@ -8,6 +9,7 @@ import { Thumb, useOnScreen } from '@/components/work/Frame'
 import { Player } from '@/components/work/Player'
 import { useReducedMotion } from '@/hooks/useMediaQuery'
 import { useSettings } from '@/hooks/useSite'
+import { gsap } from '@/lib/gsap'
 import { usePlayback } from '@/lib/playback'
 import type { Media } from '@/types/api'
 import { pill } from './Work'
@@ -49,43 +51,67 @@ export function Gallery() {
   )
 }
 
-/** A row of pictures that drifts by itself, turns round at the ends, and can be swiped at any time. */
+/** Enough pictures that the loop never shows its seam, whatever the screen. */
+const LOOP = 12
+
+/** An endless row that drifts by itself and can be thrown left or right. With reduced motion it is a plain scrolling row. */
 function Strip({ files, pick, back, onOpen }: { files: Media[]; pick: (i: number) => boolean; back: boolean; onOpen: (i: number) => void }) {
   const reduced = useReducedMotion()
   const paused = usePlayback((s) => s.paused)
-  const [held, setHeld] = useState(false)
   const [box, seen] = useOnScreen<HTMLUListElement>(true, 0.05)
-  const way = useRef(back ? -1 : 1)
-  const moving = seen && !reduced && !paused && !held
-  useLayoutEffect(() => { if (back && box.current) box.current.scrollLeft = box.current.scrollWidth }, [back, box])
+  const slider = useRef<Slider | null>(null)
+  const held = useRef(false)
+  const from = useRef(0)
+  const row = files.map((media, index) => ({ media, index })).filter(({ index }) => pick(index))
+  const items = reduced ? row : Array.from({ length: Math.max(1, Math.ceil(LOOP / row.length)) }, () => row).flat()
+
   useEffect(() => {
-    const el = box.current
-    if (!moving || !el) return
-    let x = el.scrollLeft, last = performance.now(), frame = 0
-    const tick = (now: number) => {
-      const end = el.scrollWidth - el.clientWidth
-      if (Math.abs(el.scrollLeft - x) > 2) x = el.scrollLeft
-      x += way.current * Math.min(now - last, 50) * 0.035
-      if (x <= 0) way.current = 1
-      if (x >= end) way.current = -1
-      el.scrollLeft = x = Math.max(0, Math.min(end, x))
-      last = now
-      frame = requestAnimationFrame(tick)
+    if (reduced || !seen || slider.current) return
+    let gone = false
+    void import('smooothy').then(({ default: Core }) => {
+      if (gone || !box.current) return
+      const width = box.current.firstElementChild!.getBoundingClientRect().width
+      slider.current = new Core(box.current, { infinite: true, snap: false, dragSensitivity: 1 / width, onResize: (core) => { core.config.dragSensitivity = 1 / core.viewport.itemWidth } })
+    })
+    return () => { gone = true }
+  }, [reduced, seen, box])
+  useEffect(() => () => { slider.current?.destroy(); slider.current = null }, [reduced])
+
+  useEffect(() => {
+    if (reduced || !seen) return
+    const tick = (_: number, ms: number) => {
+      const core = slider.current
+      if (!core) return
+      if (!paused && !held.current && !core.isDragging) core.target += (back ? 1 : -1) * Math.min(ms, 50) * 0.00011
+      core.update()
+      box.current?.style.setProperty('--lean', `${Math.max(-7, Math.min(7, (core.target - core.current) * 9))}deg`)
     }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [moving, box])
+    gsap.ticker.add(tick)
+    return () => gsap.ticker.remove(tick)
+  }, [reduced, seen, paused, back, box])
+
   return (
-    <ul ref={box} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)} className="no-bar flex items-start gap-3 overflow-x-auto lg:gap-4">
-      {files.map((m, i) => pick(i) && (
-        <li key={m._id} className="w-[58vw] shrink-0 sm:w-[34vw] lg:w-[21vw]">
-          <button type="button" onClick={() => onOpen(i)} aria-label={`Open ${m.resourceType === 'video' ? 'video' : 'picture'} ${i + 1}${m.alt ? `: ${m.alt}` : ''}`} className="group relative block w-full -outline-offset-2">
-            <Thumb media={m} auto className="[&>img]:transition-transform [&>img]:duration-500 [&>img]:group-hover:scale-105" style={{ aspectRatio: m.width && m.height ? `${Math.max(m.width / m.height, 0.8)}` : '4 / 3' }} />
-            {m.resourceType === 'video' && <span aria-hidden className="absolute top-3 left-3 text-snow"><Icon name="play" /></span>}
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className={reduced ? '' : 'overflow-hidden'}>
+      <ul
+        ref={box} className={`no-bar flex items-start select-none ${reduced ? 'overflow-x-auto' : ''}`}
+        onPointerEnter={(e) => { held.current = e.pointerType === 'mouse' }} onPointerLeave={() => { held.current = false }}
+        onPointerDown={(e) => { from.current = e.clientX }}
+        onClickCapture={(e) => { if (e.detail && Math.abs(e.clientX - from.current) > 6) { e.preventDefault(); e.stopPropagation() } }}
+      >
+        {items.map(({ media: m, index }, n) => (
+          <li key={n} aria-hidden={n >= row.length || undefined} className="w-[58vw] shrink-0 pr-3 sm:w-[34vw] lg:w-[21vw] lg:pr-4">
+            <button
+              type="button" tabIndex={n >= row.length ? -1 : undefined} onClick={() => onOpen(index)} aria-label={`Open ${m.resourceType === 'video' ? 'video' : 'picture'} ${index + 1}${m.alt ? `: ${m.alt}` : ''}`}
+              onFocus={(e) => { if (!reduced && e.currentTarget.matches(':focus-visible')) { held.current = true; slider.current?.goToIndex(n); e.currentTarget.closest('div')!.scrollLeft = 0 } }} onBlur={() => { held.current = false }}
+              className="lean group relative block w-full -outline-offset-2"
+            >
+              <Thumb media={m} auto className="[&>img]:pointer-events-none [&>img]:transition-transform [&>img]:duration-500 [&>img]:group-hover:scale-105" style={{ aspectRatio: m.width && m.height ? `${Math.max(m.width / m.height, 0.8)}` : '4 / 3' }} />
+              {m.resourceType === 'video' && <span aria-hidden className="absolute top-3 left-3 text-snow"><Icon name="play" /></span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
