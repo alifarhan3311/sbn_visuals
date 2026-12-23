@@ -44,7 +44,14 @@ const send = (res: Response, html: string, status = 200) => void res.status(stat
 
 const workPage = wrap(async (req, res) => {
   const slug = String(req.params.slug)
-  const project = await Project.findOne({ slug, status: 'published' }).populate('cover reel seo.ogImage').lean()
+  let project
+  try {
+    project = await Project.findOne({ slug, status: 'published' }).populate('cover reel seo.ogImage').lean()
+  } catch (error) {
+    // Better the page without its own tags than an error message in place of the site.
+    console.error('[pages]', error)
+    return send(res, await template(), 503)
+  }
   if (!project) return send(res, withMeta(await template(), { title: 'Clip not found | SBN Visuals', path: `/work/${encodeURIComponent(slug)}`, noindex: true }), 404)
   const p = project as any
   send(res, withMeta(await template(), {

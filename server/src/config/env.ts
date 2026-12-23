@@ -33,6 +33,8 @@ const schema = z
     OWNER_NOTIFY_EMAIL: optional,
     /** Set to the built client folder to serve the site from this server too. */
     CLIENT_DIST: optional,
+    /** Shared with the site's host, which adds it to every request it passes on. */
+    ORIGIN_SECRET: optional,
     SENTRY_DSN: optional,
     CRON_ENABLED: z.preprocess(blank, z.enum(['true', 'false']).default('true')).transform((v) => v === 'true'),
     AI_ENABLED: z.preprocess(blank, z.enum(['true', 'false']).default('true')).transform((v) => v === 'true'),

@@ -5,6 +5,7 @@ import express from 'express'
 import helmet from 'helmet'
 import { env } from './config/env.js'
 import { sameOriginWrites } from './middleware/auth.js'
+import { throughSite } from './middleware/origin.js'
 import { errorHandler, notFoundHandler } from './middleware/error.js'
 import { adminRouter } from './routes/admin/index.js'
 import { aiRouter } from './routes/ai/index.js'
@@ -21,6 +22,7 @@ export function createApp() {
   app.disable('x-powered-by')
   // One proxy (Railway, Render, nginx) sits in front in production; rate limits need the real client IP.
   if (env.isProduction) app.set('trust proxy', 1)
+  app.use(throughSite)
   // The site may live on another subdomain; CORS decides who can read, so this header must not block it first.
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
   // Event streams must leave word by word, and compression would hold them back.

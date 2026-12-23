@@ -65,23 +65,42 @@ Deleted items can be restored from the same list. **Audit log** shows who change
 
 ## Put it online
 
-There are two ways. Either way the site and the API must share one main domain, or browsers will block sign-in.
+### Website on Vercel, API on Render
+Visitors only see the Vercel address. Vercel passes `/api` on to Render, so sign-in works with or without your own domain.
 
-### A. One server (simplest)
-Railway, Render or any VPS with Docker. The image runs the API and the site together.
+**1. API on Render**
+1. In Render choose New, Blueprint, and pick this repository. It reads `render.yaml`.
+2. Fill in what it asks for. `MONGODB_URI` is the Atlas address with `/sbn_visuals` before the `?`. For `CLIENT_URL` use the address you want on Vercel, such as `https://sbn-visuals.vercel.app`, with no slash at the end. Leave keys you do not have yet empty.
+3. In the service open Connect, Outbound, and add those addresses in Atlas under Network Access.
+4. Open `https://YOUR-API.onrender.com/api/health`. It should say `"db":"connected"`.
+
+**2. Website on Vercel**
+1. Choose Add New, Project, and import this repository. Leave the build settings alone; `vercel.mjs` holds them.
+2. Add three environment variables before the first deploy:
+
+| Name | Value |
+|---|---|
+| `API_ORIGIN` | The Render address, such as `https://sbn-visuals-api.onrender.com` |
+| `ORIGIN_SECRET` | Copy it from Render, Environment |
+| `VITE_SITE_URL` | This site's address, the same as `CLIENT_URL` |
+
+3. Deploy. If Vercel gave you a different address, correct `CLIENT_URL` on Render and `VITE_SITE_URL` on Vercel, then redeploy both. Until they match, forms and sign-in are refused.
+
+**3. First owner.** Run `npm run create-owner -- you@example.com "Your Name"` on your own computer, with the same `MONGODB_URI` in `.env`.
+
+**Your own domain later:** add it in Vercel under Settings, Domains, then change `CLIENT_URL` and `VITE_SITE_URL` to it.
+
+Render's free plan sleeps after 15 quiet minutes, so the next visitor waits about a minute, and it blocks SMTP. Use Resend for mail, and a paid plan for the real launch.
+
+### Or one server for everything
+Any host that runs Docker. The image holds the API and the site together.
 
 ```bash
 docker build -t sbn --build-arg VITE_SITE_URL=https://sbnvisuals.com .
 docker run -d -p 5000:5000 --env-file production.env sbn
 ```
 
-In `production.env` (no quotes around values) set `CLIENT_URL` and `API_URL` to `https://sbnvisuals.com`. Leave `CLIENT_DIST` out; the image sets it. Put HTTPS in front of it.
-
-### B. Site on Vercel or Netlify, API elsewhere
-1. Host the API from the same Dockerfile at `api.sbnvisuals.com`, with an empty `CLIENT_DIST=`.
-2. Import this repository in Vercel or Netlify. `vercel.json` and `netlify.toml` hold the settings. If your API address differs, change it there.
-3. In the site's build settings add `VITE_API_URL=https://api.sbnvisuals.com/api` and `VITE_SITE_URL=https://sbnvisuals.com`.
-4. On the API set `CLIENT_URL=https://sbnvisuals.com`, `API_URL=https://api.sbnvisuals.com` and `COOKIE_DOMAIN=.sbnvisuals.com`.
+In `production.env` (no quotes around values) set `CLIENT_URL` and `API_URL` to `https://sbnvisuals.com`. Leave out `CLIENT_DIST` and `ORIGIN_SECRET`. Put HTTPS in front of it. Create the first owner with `docker exec CONTAINER node server/dist/seed/create-owner.js you@example.com "Your Name"`.
 
 ### Settings the live server needs
 Every variable is explained in `.env.example`.
@@ -94,10 +113,8 @@ Every variable is explained in `.env.example`.
 | `GEMINI_API_KEY` | AI features stay hidden. Everything else works |
 | `SENTRY_DSN`, `VITE_SENTRY_DSN` | No error reports |
 
-Create the first owner on the server with `node server/dist/seed/create-owner.js you@example.com "Your Name"`.
-
 ### Before launch
-- [ ] Change the database password if it was ever shared in a chat, and allow only the server's IP address in Atlas
+- [ ] Change the database password if it was ever shared in a chat, and allow only the server's IP addresses in Atlas
 - [ ] Turn on two-step sign-in for each owner, under Account
 - [ ] Verify the sending domain in Resend
 - [ ] Replace the demo projects, showreel, prices, turnaround times, gear list and the profile PDF (`client/public/sbn-visuals-profile.pdf`)
